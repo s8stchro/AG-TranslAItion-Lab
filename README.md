@@ -2,9 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-1c1c1c.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/Docs_License-CC_BY_4.0-525250.svg)](https://creativecommons.org/licenses/by/4.0/)
-<!-- After publishing your first GitHub Release with Zenodo enabled, replace the line below with your Zenodo DOI badge:
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
--->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24939330.svg)](https://doi.org/10.5281/zenodo.24939330)
 
 A standalone, zero-backend, single-file web application for university **Ancient Greek translation seminars**. It requires **no server, no database, and no software installation**—everything runs locally in any modern browser.
 
@@ -205,7 +203,7 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)), & Google Gemini 4 Neon (2026). *Ancient Greek TranslAItion Lab* (Version 1.0.0) [Computer software]. GitHub. https://github.com/s8stchro/AG-TranslAItion-Lab
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)), & Google Gemini 4 Neon (2026). *Ancient Greek TranslAItion Lab* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939330
 
 ### License
 - **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
