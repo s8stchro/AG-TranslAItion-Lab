@@ -1,0 +1,3378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ancient Greek TranslAItion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libertinus+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-soft: #fafaf8;
+    --surface-tint: #f0f0ec;
+    --border: #e3e3de;
+    --border-strong: #c8c8c1;
+    --ink: #161616;
+    --ink-muted: #525250;
+    --ink-soft: #7a7a76;
+    --accent: #1c1c1c;
+    --accent-hover: #000000;
+    --accent-soft: #eeeeea;
+    --link: #1c1c1c;
+    --link-hover: #000000;
+    --highlight-bg: #e7e7e2;
+    --highlight-border: #1c1c1c;
+    --green: #161616;
+    --green-soft: #f2f2ee;
+    --green-border: #9a9a94;
+    --amber: #383836;
+    --amber-soft: #f7f7f4;
+    --amber-border: #c8c8c1;
+    --red: #161616;
+    --red-soft: #f5f5f2;
+    --red-border: #666662;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
+    --radius: 8px;
+    --radius-sm: 6px;
+    --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-greek: "Linux Libertine", "Linux Libertine O", "Linux Libertine G", "Libertinus Serif", "Gentium Plus", "Palatino Linotype", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sidebar-toggle {
+    display: none;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .brand-emblem {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-greek);
+    font-size: 1.25rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .brand-text { min-width: 0; }
+  .brand-text h1 {
+    margin: 0;
+    font-family: var(--font-greek);
+    font-size: 1.16rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-text .subtitle {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .progress-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 13px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--ink-soft); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+  .btn-xs { padding: 3px 8px; font-size: 0.76rem; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-muted); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-tint); color: var(--ink); border-color: transparent; }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .dot-green { background: #1c1c1c; }
+  .dot-general { background: linear-gradient(90deg, #1c1c1c 50%, transparent 50%); border: 1.5px solid #1c1c1c; }
+  .dot-amber { background: #9a9a94; }
+  .dot-grey { background: transparent; border: 1.5px solid #b5b5ae; }
+
+  /* Main App Shell */
+  .app-shell {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  aside.sidebar {
+    width: 275px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+  .sidebar-header {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-family: inherit;
+    background: var(--surface-soft);
+    color: var(--ink);
+  }
+  .search-input:focus { outline: 2px solid rgba(39, 41, 45, 0.14); border-color: var(--ink-muted); background: #fff; }
+  .filter-pills { display: flex; gap: 4px; }
+  .filter-pill {
+    flex: 1;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-align: center;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .section-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .section-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-align: left;
+    background: transparent;
+    width: 100%;
+    font-family: inherit;
+    transition: background 0.12s;
+  }
+  .section-item:hover { background: var(--surface-soft); }
+  .section-item.active {
+    background: var(--accent-soft);
+    border-color: var(--border-strong);
+  }
+  .section-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 44px;
+  }
+  .section-preview {
+    font-family: var(--font-greek);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .section-frac {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .section-frac.done { background: var(--green-soft); color: var(--green); }
+
+  /* Workspace */
+  main.workspace {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 40px;
+    min-width: 0;
+  }
+  .workspace-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .section-title-wrap h2 {
+    margin: 0;
+    font-family: var(--font-greek);
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+  .unit-subtitle-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-muted);
+  }
+  .status-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .status-none { background: var(--surface-tint); color: var(--ink-muted); border-color: var(--border); }
+  .status-progress { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+  .status-general { background: var(--surface-soft); color: var(--ink); border-color: var(--border-strong); }
+  .status-satisfactory { background: var(--green-soft); color: var(--green); border-color: var(--green-border); }
+
+  /* Period Stepper Bar */
+  .period-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .period-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .period-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .period-pill:hover { background: var(--surface-tint); color: var(--ink); }
+  .period-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .period-pill.active .dot-grey { background: transparent; border-color: rgba(255, 255, 255, 0.5); }
+  .period-pill.active .dot-amber { background: #a8a8a3; }
+  .period-pill.active .dot-general { background: linear-gradient(90deg, #ffffff 50%, transparent 50%); border-color: #ffffff; }
+  .period-pill.active .dot-green { background: #ffffff; }
+
+  /* Paragraph Context Drawer */
+  .context-strip {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 15px;
+    font-family: var(--font-greek);
+    font-size: 1.04rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .context-strip.hidden { display: none; }
+  .context-strip-label {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .ctx-seg {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 3px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .ctx-seg:hover { background: var(--surface-tint); color: var(--ink); }
+  .ctx-seg.active { background: var(--highlight-bg); color: var(--ink); font-weight: 600; }
+
+  .grid-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-header h3 {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-body { padding: 16px; }
+
+  /* Interactive Ancient Greek Reader */
+  .greek-hint-tip { font-size: 0.77rem; color: var(--ink-soft); margin: 0 0 10px; }
+  .greek-text-box {
+    font-family: var(--font-greek);
+    font-size: 1.46rem;
+    line-height: 2.02;
+    color: var(--ink);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    user-select: none;
+  }
+  .greek-token {
+    display: inline;
+    padding: 2px 3px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+  .greek-token:hover { background: #efece4; }
+  .greek-token.selected {
+    background: var(--highlight-bg);
+    box-shadow: inset 0 -2px 0 var(--highlight-border);
+    color: var(--ink);
+  }
+  .greek-punct { cursor: default; }
+  .stage-cue-tag {
+    margin-top: 8px;
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--surface-tint);
+    border: 1px dashed var(--border-strong);
+    color: var(--ink-muted);
+  }
+  .selection-banner {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+  .selection-banner strong { font-family: var(--font-greek); font-size: 1rem; color: var(--ink); }
+  .selection-banner.hidden { display: none; }
+
+  /* Help Controls */
+  .help-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .help-group {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .help-group-title { font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .help-group.morph, .help-group.syntax { border-color: var(--border); background: var(--surface-soft); }
+  .help-btn-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .help-btn { width: 100%; min-width: 0; text-align: left; justify-content: space-between; font-size: 0.81rem; padding: 7px 10px; background: #fff; white-space: normal; flex-wrap: wrap; gap: 2px 8px; }
+  .help-btn small { font-weight: 500; font-size: 0.72rem; color: var(--ink-soft); }
+
+  /* Help Output Panel */
+  .help-output {
+    margin-top: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    overflow: hidden;
+  }
+  .help-output.hidden { display: none; }
+  .help-output-header {
+    padding: 9px 12px;
+    background: var(--surface-tint);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .help-output-body {
+    padding: 14px 16px;
+    font-family: var(--font-greek);
+    font-size: 1.02rem;
+    line-height: 1.65;
+    max-height: 440px;
+    overflow-y: auto;
+  }
+  .help-output-body ul { margin: 6px 0; padding-left: 20px; }
+  .help-output-body li { margin-bottom: 5px; }
+  .help-output-body a { color: var(--link); text-decoration: underline; text-decoration-color: #8a8a85; text-underline-offset: 2px; font-weight: 600; }
+  .help-output-body a:hover { color: var(--link-hover); text-decoration-color: var(--link-hover); }
+  .help-subblock { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+  .help-subblock-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .ref-chip {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .ref-chip a, .smyth-link { color: var(--link); text-decoration: underline; text-decoration-color: #8a8a85; text-underline-offset: 2px; font-weight: 700; }
+  .ref-chip a:hover, .smyth-link:hover { color: var(--link-hover); text-decoration-color: var(--link-hover); }
+
+  /* Translation Workspace */
+  .translation-area {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    resize: vertical;
+    color: var(--ink);
+    background: #fff;
+  }
+  .translation-area:focus { outline: 2px solid rgba(39, 41, 45, 0.14); border-color: var(--ink-muted); }
+  .translation-toolbar {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .autosave-note { font-size: 0.77rem; color: var(--ink-soft); }
+
+  /* Feedback Area */
+  .feedback-container { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .feedback-banner { padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 0.9rem; }
+  .feedback-banner.satisfactory, .feedback-banner.accurate { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .feedback-banner.generally_correct { background: var(--surface-soft); border-color: var(--border-strong); color: var(--ink); }
+  .feedback-banner.needs_revision, .feedback-banner.partial { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .feedback-banner.error { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .feedback-banner-title { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .feedback-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.87rem; }
+  .issue-card {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ink-muted);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-soft);
+    font-size: 0.88rem;
+  }
+  .issue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .issue-phrase { font-family: var(--font-greek); font-size: 1.03rem; font-weight: 700; color: var(--ink); }
+  .issue-type {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .next-step-box {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--border-strong);
+    font-size: 0.87rem;
+    color: var(--ink);
+  }
+
+  /* History accordion */
+  details.history-box { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-soft); }
+  details.history-box summary { padding: 9px 12px; cursor: pointer; font-size: 0.83rem; font-weight: 700; color: var(--ink-muted); }
+  .history-items { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .history-entry { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; font-size: 0.83rem; }
+  .history-meta { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 0.75rem; margin-bottom: 4px; }
+  .history-translation { color: var(--ink); white-space: pre-wrap; margin-bottom: 5px; padding: 6px 8px; background: var(--surface-soft); border-radius: 4px; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    max-width: 620px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--border);
+  }
+  .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { margin: 0; font-size: 1.02rem; }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; font-size: 0.89rem; }
+  .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-soft); }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+  .field-input, .field-select {
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  .info-callout {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+  .info-callout ol { margin: 6px 0 0; padding-left: 18px; }
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .export-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .export-card h4 { margin: 0; font-size: 0.88rem; }
+  .export-card p { margin: 0; font-size: 0.79rem; color: var(--ink-muted); }
+
+  /* Dropzone & Works Library */
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    background: var(--surface-soft);
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .dropzone-title { font-weight: 700; font-size: 0.9rem; color: var(--ink); margin-bottom: 4px; }
+  .dropzone-sub { font-size: 0.79rem; color: var(--ink-muted); margin-bottom: 10px; }
+  .works-list { display: flex; flex-direction: column; gap: 8px; }
+  .work-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .work-row.active { background: var(--accent-soft); border-color: var(--border-strong); }
+  .work-row-info { min-width: 0; flex: 1; }
+  .work-row-title { font-family: var(--font-greek); font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+  .work-row-meta { font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px; }
+  .work-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* View Tabs & Full Text Reader */
+  .view-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+  }
+  .view-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    margin-bottom: -1px;
+    transition: color 0.14s, border-color 0.14s;
+  }
+  .view-tab:hover { color: var(--ink); }
+  .view-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  .hidden { display: none !important; }
+  .edition-footer-note {
+    margin-top: 8px;
+    font-size: 0.77rem;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+  .edition-footer-note em { font-style: italic; }
+  .fulltext-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .fulltext-header {
+    padding: 16px 24px;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .fulltext-header h2 {
+    margin: 0;
+    font-family: var(--font-greek);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fulltext-edition {
+    margin-top: 4px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+  .fulltext-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fulltext-body {
+    padding: 24px 30px 34px;
+    font-family: var(--font-greek);
+    font-size: 1.24rem;
+    line-height: 1.96;
+    color: var(--ink);
+  }
+  .ft-para {
+    margin: 0 0 14px;
+    text-align: justify;
+  }
+  .ft-para-num {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-right: 6px;
+    vertical-align: 1px;
+    user-select: none;
+  }
+  .ft-unit {
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 1px 2px;
+    transition: background 0.12s;
+  }
+  .ft-unit:hover { background: var(--surface-tint); }
+  .ft-unit.active {
+    background: var(--highlight-bg);
+    box-shadow: inset 0 -1.5px 0 var(--highlight-border);
+  }
+  .ft-stage-cue {
+    text-align: center;
+    font-family: var(--font-greek);
+    font-size: 0.92rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    margin: 14px 0 18px;
+  }
+  .ft-trans-box {
+    margin: 6px 0 16px 18px;
+    padding: 8px 12px;
+    border-left: 2px solid var(--border-strong);
+    background: var(--surface-soft);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .grid-two { grid-template-columns: 1fr; }
+    .sidebar-toggle { display: inline-flex; }
+    aside.sidebar {
+      position: fixed;
+      top: 57px;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-md);
+    }
+    aside.sidebar.open { transform: translateX(0); }
+  }
+  @media (max-width: 600px) {
+    .help-grid, .export-grid { grid-template-columns: 1fr; }
+    main.workspace { padding: 12px 12px 32px; }
+    .greek-text-box { font-size: 1.18rem; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="sidebar-toggle" id="sidebarToggle" title="Sections sidebar">☰</button>
+    <div class="brand-emblem" id="brandEmblem">A</div>
+    <div class="brand-text">
+      <h1 id="workTitleHeading">Ancient Greek TranslAItion Lab</h1>
+      <div class="subtitle">
+        <span id="editionSubtitle" style="display:none;"></span><a href="https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0007" target="_blank" rel="noopener" style="color:var(--ink); text-decoration:underline; text-decoration-color:#9a9a94; text-underline-offset:2px; font-weight:600;">H. W. Smyth, Greek Grammar (Perseus) ↗</a>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span class="progress-pill" id="progressPill">0 / 0 periods</span>
+    <button class="btn btn-sm" id="btnWorksModal" title="Load a new text (.md) or switch texts">
+      Texts
+    </button>
+    <button class="btn btn-sm" id="btnApiSettings" title="Gemini API Key &amp; AI Settings">
+      <span class="dot dot-amber" id="apiDot"></span> API Key
+    </button>
+    <button class="btn btn-sm" id="btnExportModal" title="Save and Export Work">
+      Save / Export
+    </button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search § or Greek word...">
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="progress">In progress</button>
+        <button class="filter-pill" data-filter="satisfactory">Completed</button>
+      </div>
+    </div>
+    <div class="section-list" id="sectionList"></div>
+  </aside>
+
+  <main class="workspace">
+    <div class="workspace-inner">
+      <div class="view-tabs" role="tablist">
+        <button class="view-tab active" id="tabWorkspace" role="tab" aria-selected="true">Workspace</button>
+        <button class="view-tab" id="tabFullText" role="tab" aria-selected="false">Full Text</button>
+      </div>
+
+      <div id="workspaceView" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="section-nav-bar">
+        <div class="section-title-wrap">
+          <h2 id="sectionTitle">Section 1</h2>
+          <span class="unit-subtitle-pill" id="unitSubtitlePill">Period 1 / 1</span>
+          <span class="status-tag status-none" id="sectionStatusTag">Not started</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="btnPrev">← Previous</button>
+          <button class="btn btn-sm" id="btnNext">Next →</button>
+        </div>
+      </div>
+
+      <!-- Period / Semi-period Stepper + Paragraph Context Toggle -->
+      <div class="period-bar" id="periodBar">
+        <div class="period-pills" id="periodPills"></div>
+        <button class="btn btn-xs" id="btnToggleContext" title="Show the full section for surrounding context">
+          Section context
+        </button>
+      </div>
+
+      <div class="context-strip hidden" id="contextStrip"></div>
+
+      <div class="grid-two">
+        <!-- LEFT COLUMN: Active Period/Semi-Period + 2-Level Help -->
+        <section class="card">
+          <div class="card-header">
+            <h3 id="greekCardHeading">Original Text</h3>
+            <span style="font-size:0.76rem; color:var(--ink-soft);">Click a word or phrase for targeted help</span>
+          </div>
+          <div class="card-body">
+            <p class="greek-hint-tip">
+              Click one or more words (or <strong>Shift + click</strong> for a phrase) and choose a help level — or request help for the entire active period.
+            </p>
+            <div class="greek-text-box" id="greekTextBox"></div>
+            <div id="stageCueWrap"></div>
+            <div class="edition-footer-note hidden" id="editionFooterNote"></div>
+
+            <div class="selection-banner hidden" id="selectionBanner">
+              <div>Selected: <strong id="selectedPhraseDisplay"></strong></div>
+              <button class="btn btn-sm btn-ghost" id="btnClearSelection">✕ Clear</button>
+            </div>
+
+            <div class="help-grid">
+              <div class="help-group morph">
+                <div class="help-group-title">Morphology Help</div>
+                <div class="help-btn-row">
+                  <button class="btn help-btn" id="btnMorphL1">
+                    <span>Level 1 · Hint</span>
+                    <small>+ Smyth § (AI)</small>
+                  </button>
+                  <button class="btn help-btn" id="btnMorphL2">
+                    <span>Level 2 · Full Analysis</span>
+                    <small>Notes &amp; LSJ</small>
+                  </button>
+                </div>
+              </div>
+              <div class="help-group syntax">
+                <div class="help-group-title">Syntax Help</div>
+                <div class="help-btn-row">
+                  <button class="btn help-btn" id="btnSyntaxL1">
+                    <span>Level 1 · Hint</span>
+                    <small>+ Smyth § (AI)</small>
+                  </button>
+                  <button class="btn help-btn" id="btnSyntaxL2">
+                    <span>Level 2 · Full Analysis</span>
+                    <small>Notes</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="help-output hidden" id="helpOutput">
+              <div class="help-output-header">
+                <span id="helpOutputTitle">Help</span>
+                <button class="btn btn-sm btn-ghost" id="btnCloseHelp">✕ Close</button>
+              </div>
+              <div class="help-output-body" id="helpOutputBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Translation & Socratic Feedback -->
+        <section class="card">
+          <div class="card-header">
+            <h3>Your Translation</h3>
+            <span class="autosave-note" id="autosaveNote">Autosave enabled</span>
+          </div>
+          <div class="card-body">
+            <textarea
+              id="translationInput"
+              class="translation-area"
+              placeholder="Write your translation of the active period/clause here...&#10;&#10;Tip: Try translating on your own first. Gemini will evaluate your rendering and offer concise Socratic hints without revealing a ready-made answer."
+            ></textarea>
+
+            <div class="translation-toolbar">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="btnEvaluate">Evaluate translation</button>
+                <button class="btn btn-sm" id="btnClearTranslation" title="Clear translation input box">Clear</button>
+              </div>
+              <span style="font-size:0.78rem; color:var(--ink-soft);" id="attemptCountLabel">0 attempts</span>
+            </div>
+
+            <div class="feedback-container" id="feedbackContainer"></div>
+
+            <details class="history-box" id="historyBox" style="display:none;">
+              <summary id="historySummary">Attempt history</summary>
+              <div class="history-items" id="historyItems"></div>
+              <div style="padding:0 12px 10px; display:flex; justify-content:flex-end;">
+                <button class="btn btn-xs" id="btnClearUnitHistory" title="Clear attempt history for this period">Clear period history</button>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+      </div>
+
+      <section class="fulltext-card hidden" id="fullTextView">
+        <div class="fulltext-header">
+          <div>
+            <h2 id="fullTextTitle">Full Text</h2>
+            <div class="fulltext-edition hidden" id="fullTextEdition"></div>
+          </div>
+          <div class="fulltext-controls">
+            <button class="btn btn-sm" id="btnToggleFullTextTrans">Show my translations</button>
+            <button class="btn btn-sm btn-primary" id="btnBackToWorkspace">← Back to Workspace</button>
+          </div>
+        </div>
+        <div style="padding:8px 30px; border-bottom:1px solid var(--border); background:var(--surface-soft); font-size:0.78rem; color:var(--ink-soft);">
+          Click any period to jump directly to the Workspace. The active period is underlined.
+        </div>
+        <div class="fulltext-body" id="fullTextBody"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Works Library & Upload Modal -->
+<div class="modal-backdrop hidden" id="worksModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Text Library &amp; Upload Notes (.md)</h3>
+      <button class="btn btn-sm btn-ghost" data-close-modal="worksModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="dropzone" id="notesDropzone">
+        <div class="dropzone-title">Upload a notes file (.md) for any Ancient Greek text</div>
+        <div class="dropzone-sub">Drag and drop a <code>.md</code> file here or click to browse. It is stored locally in your browser with its own independent progress history.</div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnUploadNotesTrigger" type="button">Choose file (.md)</button>
+          <button class="btn btn-sm" id="btnDownloadSampleMd" type="button" title="Download a ready-to-use Markdown template for authoring new text notes">Download template (.md)</button>
+        </div>
+        <input type="file" id="uploadNotesFile" accept=".md,.txt,text/markdown,text/plain" style="display:none;">
+      </div>
+
+      <div id="uploadNotesStatus" style="font-size:0.84rem; min-height:4px;"></div>
+
+      <div class="field-group">
+        <label>Available texts in your browser</label>
+        <div class="works-list" id="worksList"></div>
+      </div>
+
+      <div class="info-callout">
+        <strong>Standalone HTML for students:</strong> Clicking <strong>"Export HTML"</strong> next to any text generates a clean, self-contained <code>.html</code> file embedding only that text (without your API key or personal history), ready to distribute via LMS/e-class or email.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" data-close-modal="worksModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-backdrop hidden" id="apiModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Gemini API Key &amp; AI Settings (Google AI Studio)</h3>
+      <button class="btn btn-sm btn-ghost" data-close-modal="apiModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-callout">
+        <strong>How to get a free API Key (Free Tier):</strong>
+        <ol>
+          <li>Visit <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com/apikey)</a> and sign in with a Google account.</li>
+          <li>Click <strong>Create API key</strong> and copy the generated key.</li>
+          <li>Paste it below. Your key is stored <strong>exclusively in your own browser</strong> (never sent to any third-party server).</li>
+        </ol>
+      </div>
+
+      <div class="field-group">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" class="field-input" placeholder="AIzaSy...">
+      </div>
+
+      <div class="field-group">
+        <label for="modelSelect">Gemini Model</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="modelSelect" class="field-select" style="flex:1;">
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Recommended · Gemini 4 · Free Tier)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightweight · Free Tier)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Older accounts)</option>
+            <option value="custom">Other (enter model name)</option>
+          </select>
+          <button class="btn btn-sm" id="btnFetchModels" type="button" title="Automatically fetch available models for your API key">List</button>
+        </div>
+        <input type="text" id="customModelInput" class="field-input" placeholder="e.g. gemini-4-hydrogen" style="display:none; margin-top:4px;">
+      </div>
+
+      <div class="field-group" style="margin-top:4px; padding-top:10px; border-top:1px solid var(--border);">
+        <label for="useNotesForEvalCheckbox" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-weight:500;">
+          <input type="checkbox" id="useNotesForEvalCheckbox" style="margin-top:3px; accent-color:var(--ink);">
+          <span>
+            <strong>Use philological notes in evaluation (A/B testing)</strong><br>
+            <span style="font-size:0.8rem; color:var(--ink-muted); font-weight:400;">Enabled by default: the model uses all period notes (Morphology, Syntax, Vocabulary, Historical/Realia, and hidden evaluation criteria). Uncheck to test zero-notes evaluation directly against the Greek text.</span>
+          </span>
+        </label>
+      </div>
+
+      <div id="apiTestStatus" style="font-size:0.84rem; min-height:20px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" id="btnRemoveKey" style="margin-right:auto;">Remove key</button>
+      <button class="btn btn-sm" id="btnTestKey">Test connection</button>
+      <button class="btn btn-primary btn-sm" id="btnSaveKey">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export / Save Modal -->
+<div class="modal-backdrop hidden" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Save &amp; Export Work</h3>
+      <button class="btn btn-sm btn-ghost" data-close-modal="exportModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0; color:var(--ink-muted);">
+        Your progress is saved <strong>automatically</strong> in this browser per text and per period. On export, individual periods within each section are automatically reassembled into continuous prose:
+      </p>
+
+      <div class="field-group">
+        <label for="studentNameInput">Student Name / ID (optional, shown on exports)</label>
+        <input type="text" id="studentNameInput" class="field-input" placeholder="e.g. Alex Papadopoulos (ID 12345)">
+      </div>
+
+      <div class="export-grid">
+        <div class="export-card">
+          <div>
+            <h4>Export Translations (Print / PDF / Word)</h4>
+            <p>Creates a clean HTML document pairing the Ancient Greek text with your translations per section, ready for PDF or Word.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnExportPrintable">Download document (.html)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <h4>Export as Markdown (.md)</h4>
+            <p>Plain-text Markdown file containing all sections you have translated.</p>
+          </div>
+          <button class="btn btn-sm" id="btnExportMarkdown">Download Markdown (.md)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <h4>Progress Backup (.json)</h4>
+            <p>Saves all translations, attempt history, and progress for the active text (excluding your API key).</p>
+          </div>
+          <button class="btn btn-sm" id="btnExportJson">Download backup (.json)</button>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <h4>Restore from Backup (.json)</h4>
+            <p>Load a previously saved <code>.json</code> backup file to resume work on the active text.</p>
+          </div>
+          <button class="btn btn-sm" id="btnImportJsonTrigger">Load backup (.json)</button>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-sm" id="btnClearAllHistory" style="margin-right:auto;" title="Delete all translations and attempt history for the active text">Clear text history</button>
+      <button class="btn btn-sm" data-close-modal="exportModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Snapshot pristine untouched HTML BEFORE init() mutates the DOM (enables 1-click standalone HTML export!)
+const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+/*__EMBEDDED_WORK_START__*/
+const EMBEDDED_WORK_MD = "";
+/*__EMBEDDED_WORK_END__*/
+const SMYTH_MORPH_INDEX = "H. W. Smyth, A Greek Grammar for Colleges — Inflection & Phonology (Perseus — cite as Smyth §):\n- Phonology & Accent: crasis §62 · elision §70 · enclitics & accentuation §181.\n- Noun Declensions: 1st declension §211 · 2nd declension §228 · 3rd declension general §240 (dental stems §247) · irregular nouns §285.\n- Adjectives, Participles & Comparison: contract adjectives §290 · participle declension (-nt-) §301 (1st aorist -as, -asa, -an §306) · comparison (-teros/-tatos §313 · irregular comparison §319).\n- Pronouns & Adverbs: personal §325 · reflexive §329 · possessive §330 · reciprocal §331 · demonstrative §333 · interrogative/indefinite (τίς/τις) §334 · relative (ὅς, ὅστις) §338 · correlative pronouns §340 · correlative adverbs §346.\n- Verbs (-ω conjugation): voices §356 · paradigm tables of λύω / λύομαι §383 · contract verbs (-άω, -έω, -όω) §385 · augment §429 · reduplication §439 · pluperfect §444 · stems in -αυ- §520 · liquid/nasal stems §535 · Doric future §540 · 1st aorist §542 · 2nd aorist §548 · 1st aorist passive §588 · thematic verbs & 2nd aorist §603 · middle endings (-ῃ/-ει) §628 · root 2nd aorists (ἔβην, ἔγνων, ἑάλων, etc.) §687 · perfect middle participle §716 · future middle with passive sense §809.\n- Verbs (-μι conjugation & irregular): τίθημι, ἵστημι, δίδωμι §§416–419 · verbs in -νυμι §746 · ἑστήκω/ἑστῶ §763 · εἰμί §768 · εἶμι §773 · ἵημι §777 · φημί §783 (οὔ φημι / φάσκω §787) · οἶδα §794.";
+const SMYTH_SYNTAX_INDEX = "H. W. Smyth, A Greek Grammar for Colleges — Syntax (Perseus — cite as Smyth §):\n- Agreement, Article & Pronouns: neuter plural subject with singular verb §958 · article general §1099 · possessive article §1121 · pronouns §1190.\n- Cases & Prepositions: genitive general §1289 · genitive with nouns §1295 · partitive genitive §1306 · partitive genitive with verbs §1341 · genitive with verbs of beginning/touching §1345 · genitive of value/price §1372 · genitive of charge/penalty (forensic verbs) §1375 · genitive of separation §1392 · dative general §1450 · dative of possession §1476 · dative of interest/advantage §1481 · ethical dative §1486 · instrumental dative §1503 · accusative general §1551 · cognate accusative §1563 · accusative of respect §1600 · predicate accusative §1613 · prepositions §1636.\n- Voice, Moods & Tenses: active §1703 · middle §1713 · passive §1742 · moods general §1760 · potential optative §1824 · tenses general §1850.\n- Infinitive: general §1967 · subject of infinitive (same/different subject) §1972 · infinitive as subject (impersonal verbs) §1984 · complementary/object infinitive §1989 · articular infinitive §2025.\n- Participle: general §2039 · attributive §2049 · circumstantial §2054 · future participle of purpose §2065 · genitive absolute §2070 · ὡς + participle (alleged/subjective cause) §2086 · supplementary participle §§2088–2090 (with verbs of knowing/showing §2106).\n- Subordinate Clauses & Indirect Discourse: prolepsis §2182 · purpose clauses §2193 · clauses of fearing §2221 · causal clauses §2240 · result clauses §2249 · conditional sentences general §2280 · contrary-to-fact conditions §2302 · temporal clauses §2383 · relative clauses §2488 · attraction of relative §2522 · declarative ὅτι/ὡς clauses §2577 · indirect discourse §2589 · optative of indirect discourse §2619 · indirect questions §2663.\n- Negatives, Particles & Figures: negatives οὐ/μή §2688 · particles/conjunctions §2771 · anacoluthon §3004 · litotes §3032 · zeugma §3048.";
+
+// === STORAGE KEYS ===
+const STORAGE_SETTINGS_KEY = "lysias12_tutor_settings_v1"; // shared API key & student name
+const STORAGE_WORKS_KEY = "ag_studio_works_v1";            // array of { id, filename, rawMd, addedAt }
+const STORAGE_ACTIVE_WORK_KEY = "ag_studio_active_work_v1";
+const LEGACY_LYSIAS_PROGRESS_KEY = "lysias12_tutor_progress_v2";
+
+// === SAMPLE TEMPLATE FOR NEW TEXTS ===
+const SAMPLE_NOTES_TEMPLATE = `# Plato, *Apology of Socrates* (17a)
+> Edition: J. Burnet (ed.), *Platonis Opera*, vol. I, Oxford Classical Texts, Oxford 1900 (public domain).
+
+## Section 17a
+
+### Period 17a.1
+
+#### Original Text
+Ὅτι μὲν ὑμεῖς, ὦ ἄνδρες Ἀθηναῖοι, πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων, οὐκ οἶδα·
+
+#### Morphology
+* **Ὅτι**: neuter singular accusative of the indefinite relative pronoun (*ὅστις, ἥτις, ὅ τι*) · Smyth §338
+* **μὲν**: correlative particle (anticipating *δὲ* in the next clause) · Smyth §2771
+* **ὑμεῖς**: 2nd person plural nominative personal pronoun (*σύ*) · Smyth §325
+* **ὦ ἄνδρες Ἀθηναῖοι**: vocative plural address (*ἀνήρ*, *Ἀθηναῖος*) · Smyth §285
+* **πεπόνθατε**: 2nd person plural perfect active indicative of *πάσχω* · Smyth §439, §548
+* **ὑπὸ**: preposition with genitive (agent) · Smyth §1636
+* **τῶν ἐμῶν κατηγόρων**: genitive plural masculine (*ὁ, ἡ, τό*; possessive adj. *ἐμός*; *ὁ κατήγορος*) · Smyth §228, §330
+* **οὐκ**: negative adverb (*οὐ* before smooth breathing) · Smyth §2688
+* **οἶδα**: 1st person singular perfect active indicative with present meaning (*οἶδα*) · Smyth §794
+
+#### Syntax
+* **Structure**: main clause (**οὐκ οἶδα**) governing an indirect question (**Ὅτι μὲν ὑμεῖς ... πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων**).
+* **Ὅτι ... πεπόνθατε**: indirect question serving as direct object of **οἶδα**, introduced by the indefinite relative **Ὅτι** (= *ὅ τι*) · Smyth §2663
+* **ὑπὸ τῶν ἐμῶν κατηγόρων**: genitive of personal agent with **πεπόνθατε** (which functions semantically as the passive of *ποιέω*) · Smyth §1742, §1636
+
+#### Vocabulary (LSJ)
+* **πάσχω** ([πάσχω](https://logeion.uchicago.edu/πάσχω)): to experience, be affected by, feel the effect of (here with *ὑπό* + gen., "how you have been affected by...").
+* **κατήγορος** ([κατήγορος](https://logeion.uchicago.edu/κατήγορος)): accuser, prosecutor in court.
+
+#### Historical / Realia
+* **ὦ ἄνδρες Ἀθηναῖοι**: Socrates notably addresses the jurors as "men of Athens" rather than the standard forensic formula *ὦ ἄνδρες δικασταί* ("gentlemen of the jury").
+
+#### Evaluation Criteria (Hidden — for AI only)
+* **Indicative reference translations (DO NOT reveal — not the only acceptable renderings)**:
+  * *Reference 1 (closer to Greek syntax)*: "What you, men of Athens, have experienced at the hands of my accusers, I do not know;"
+  * *Reference 2 (idiomatic English)*: "How you have been affected by my accusers, men of Athens, I cannot say;"
+* **Required**: (1) correct present-tense rendering of *οἶδα* ("I do not know"), (2) indirect question structure with *ὅτι* (= *ὅ τι*, "what / how"), (3) correct agentive sense of *πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων* ("you have been affected by my accusers").
+* **Pitfalls**: (1) mistaking *ὅτι* for causal "because" or declarative "that", (2) translating *πεπόνθατε* mechanically as "you have suffered" without capturing the rhetorical sense "been affected / influenced".
+* **Acceptable**: rendering *οὐκ οἶδα* as "I do not know / I cannot tell"; placing the main clause first ("I do not know how you have been affected...").
+`;
+
+// === UTILITIES ===
+function normGreek(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ς/g, "σ")
+    .replace(/[^α-ωa-z0-9]/g, "");
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function slugifyTitle(title) {
+  const plain = (title || "text").replace(/[*_`]/g, "").trim();
+  const greekMap = {
+    "α":"a","β":"b","γ":"g","δ":"d","ε":"e","ζ":"z","η":"i","θ":"th","ι":"i","κ":"k","λ":"l","μ":"m",
+    "ν":"n","ξ":"x","ο":"o","π":"p","ρ":"r","σ":"s","ς":"s","τ":"t","υ":"y","φ":"f","χ":"ch","ψ":"ps","ω":"o"
+  };
+  const stripped = plain.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let out = "";
+  for (const ch of stripped) {
+    if (greekMap[ch]) out += greekMap[ch];
+    else if (/[a-z0-9]/.test(ch)) out += ch;
+    else out += "_";
+  }
+  return out.replace(/_+/g, "_").replace(/^_|_$/g, "").slice(0, 48) || "ancient_greek_text";
+}
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function formatTitleHtml(mdTitle) {
+  let out = escapeHtml(mdTitle || "Ancient Greek TranslAItion Lab");
+  out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  return out;
+}
+
+function getEmblemLetter(plainTitle) {
+  const m = (plainTitle || "").match(/[Α-Ωα-ωά-ώἀ-ῼA-Za-z]/);
+  return m ? m[0].toUpperCase() : "A";
+}
+
+// === IN-BROWSER MARKDOWN NOTES PARSER (V2 + V1 FALLBACK) ===
+function parseMorphologyItems(morphMd) {
+  const items = [];
+  for (const line of (morphMd || "").split(/\r?\n/)) {
+    const lineS = line.trim();
+    if (!lineS.startsWith("*")) continue;
+    const m = lineS.match(/^\*\s+\*\*(.+?)\*\*\s*:?\s*(.+)$/);
+    if (m) {
+      const word = m[1].trim();
+      const desc = m[2].trim();
+      const noParens = word.replace(/\([^)]*\)/g, "");
+      const expanded = word.replace(/[()]/g, "");
+      const keys = Array.from(new Set([
+        normGreek(word),
+        normGreek(noParens),
+        normGreek(expanded)
+      ].filter(Boolean)));
+      items.push({ word, desc, keys });
+    }
+  }
+  return items;
+}
+
+function makeShortLabel(title, idx) {
+  const t = (title || "").trim();
+  let m = t.match(/(?:Section|Paragraph|Παράγραφος)\s+([\d]+[A-Za-zΑ-Ωα-ω]?)/i);
+  if (m) return `§${m[1]}`;
+  m = t.match(/(?:Chapter|Κεφάλαιο)\s+([\d]+[A-Za-zΑ-Ωα-ω]?)/i);
+  if (m) return `Ch. ${m[1]}`;
+  m = t.match(/(?:Lines?|Στίχοι)\s+([\d–\-]+)/i);
+  if (m) return `ll. ${m[1]}`;
+  m = t.match(/Ενότητα\s+([\d]+[A-Za-zΑ-Ωα-ω]?)/i);
+  if (m) return `§${m[1]}`;
+  m = t.match(/^§\s*([\d–\-]+[A-Za-z]?)/);
+  if (m) return `§${m[1]}`;
+  return t.length <= 12 ? t : `§${idx + 1}`;
+}
+
+function makeSectionId(shortLabel, idx) {
+  const cleaned = shortLabel.replace(/^§/, "").replace(/[^\wα-ωΑ-Ω0-9\-]/g, "");
+  return cleaned || String(idx + 1);
+}
+
+function parseH4Sections(periodBody) {
+  const parts = periodBody.split(/^####\s+(.+?)\s*$/m);
+  const sec = {};
+  for (let i = 1; i < parts.length; i += 2) {
+    const heading = (parts[i] || "").trim().toLowerCase();
+    let content = (parts[i + 1] || "").trim();
+    content = content.replace(/\n+---\s*$/, "").trim();
+    if (heading.includes("original") || heading.includes("greek text") || heading.includes("πρωτότυπ") || heading.includes("κείμεν")) sec.orig = content;
+    else if (heading.includes("morpholog") || heading.includes("μορφολογ")) sec.morph = content;
+    else if (heading.includes("syntax") || heading.includes("syntact") || heading.includes("σύνταξ") || heading.includes("συντακτ")) sec.syntax = content;
+    else if (heading.includes("vocab") || heading.includes("lexic") || heading.includes("semantic") || heading.includes("λεξιλόγ") || heading.includes("σημασιολογ")) sec.vocab = content;
+    else if (heading.includes("paradigm") || heading.includes("inflect") || heading.includes("παραδείγμ") || heading.includes("κλίση") || heading.includes("κλίσης")) sec.paradigms = content;
+    else if (heading.includes("realia") || heading.includes("historic") || heading.includes("cultur") || heading.includes("commentary") || heading.includes("πραγματολογ") || heading.includes("ιστορικ")) sec.realia = content;
+    else if (heading.includes("evaluat") || heading.includes("rubric") || heading.includes("criteria") || heading.includes("grading") || heading.includes("κριτήρι") || heading.includes("αξιολόγησ")) sec.rubric = content;
+    else if (heading.includes("stage cue") || heading.includes("procedural") || heading.includes("διαδικαστ") || heading.includes("σκηνικ")) sec.stageCue = content;
+  }
+  return sec;
+}
+
+function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
+  const raw = (mdText || "").replace(/^\uFEFF/, "").trim();
+  if (!raw) throw new Error("The uploaded notes file is empty.");
+
+  const h1Match = raw.match(/^#\s+(.+?)\s*$/m);
+  const titleMd = h1Match ? h1Match[1].trim() : fallbackTitle;
+  const plainTitle = titleMd.replace(/[*_`]/g, "").trim();
+
+  // Extract optional edition metadata between # Title and first ## heading
+  const firstH2Idx = raw.search(/^##\s+/m);
+  const preamble = firstH2Idx !== -1 ? raw.slice(0, firstH2Idx) : raw;
+  const edMatch = preamble.match(/^(?:>\s*)?(?:\*\*)?(?:Έκδοση|Edition)(?:\*\*)?\s*:\s*(.+?)\s*$/im);
+  const editionMd = edMatch ? edMatch[1].trim() : "";
+  const editionPlain = editionMd.replace(/[*_`]/g, "").trim();
+
+  // Split by ## headings
+  const paraParts = raw.split(/^##\s+(.+?)\s*$/m);
+  const sections = [];
+
+  for (let i = 1; i < paraParts.length; i += 2) {
+    const secIdx = sections.length;
+    const title = (paraParts[i] || "").trim();
+    const body = (paraParts[i + 1] || "").trim();
+    if (!body) continue;
+
+    const shortLabel = makeShortLabel(title, secIdx);
+    const secId = makeSectionId(shortLabel, secIdx);
+
+    // Check if v2 per-period format (### ... containing #### Πρωτότυπο)
+    const hasH4 = /^####\s+/m.test(body);
+    const units = [];
+    const stageCues = [];
+    const allMorphItems = [];
+    const allMorphMd = [];
+    const allSyntaxMd = [];
+    const allVocabMd = [];
+    const allParadigmsMd = [];
+    const allRealiaMd = [];
+    const allOrigTexts = [];
+
+    if (hasH4) {
+      const perParts = body.split(/^###\s+(.+?)\s*$/m);
+      const totalUnits = Math.floor((perParts.length - 1) / 2);
+      for (let j = 1; j < perParts.length; j += 2) {
+        const uIdx = Math.floor(j / 2) + 1;
+        const pHeading = (perParts[j] || "").trim();
+        const pBody = (perParts[j + 1] || "").trim();
+        const pSec = parseH4Sections(pBody);
+
+        const uText = (pSec.orig || "").trim();
+        if (!uText) continue;
+        const uMorphMd = pSec.morph || "";
+        const uSyntaxMd = pSec.syntax || "";
+        const uVocabMd = pSec.vocab || "";
+        const uParadigmsMd = pSec.paradigms || "";
+        const uRealiaMd = pSec.realia || "";
+        const uRubricMd = pSec.rubric || "";
+        if (pSec.stageCue) stageCues.push(pSec.stageCue.trim());
+
+        const uItems = parseMorphologyItems(uMorphMd);
+        allMorphItems.push(...uItems);
+        allOrigTexts.push(uText);
+        if (uMorphMd) allMorphMd.push(uMorphMd);
+        if (uSyntaxMd) allSyntaxMd.push(uSyntaxMd);
+        if (uVocabMd) allVocabMd.push(uVocabMd);
+        if (uParadigmsMd) allParadigmsMd.push(uParadigmsMd);
+        if (uRealiaMd) allRealiaMd.push(uRealiaMd);
+
+        const codeMatch = pHeading.match(/(\d+\.\d+)/);
+        const unitLabel = totalUnits > 1
+          ? (codeMatch ? `${shortLabel.startsWith("§") ? "§" + codeMatch[1] : pHeading}` : `${shortLabel}.${uIdx}`)
+          : shortLabel;
+
+        units.push({
+          unitId: `${secId}::${uIdx}`,
+          index: uIdx,
+          label: unitLabel,
+          text: uText,
+          morphologyItems: uItems,
+          morphologyMd: uMorphMd,
+          syntaxMd: uSyntaxMd,
+          vocabularyMd: uVocabMd,
+          paradigmsMd: uParadigmsMd,
+          realiaMd: uRealiaMd,
+          evaluationRubricMd: uRubricMd
+        });
+      }
+    } else {
+      // Graceful v1 fallback: ### 1. Πρωτότυπο / ### 2. Μορφολογία / ### 3. Σύνταξη / ### 4. Λεξιλόγιο
+      const subParts = body.split(/^###\s+(.+?)\s*$/m);
+      const sec = {};
+      for (let j = 1; j < subParts.length; j += 2) {
+        const h = (subParts[j] || "").trim().toLowerCase();
+        const c = (subParts[j + 1] || "").trim().replace(/\n+---\s*$/, "").trim();
+        if (h.includes("original") || h.includes("greek text") || h.includes("πρωτότυπ") || h.includes("κείμεν") || /^1\./.test(h)) sec.orig = c;
+        else if (h.includes("morpholog") || h.includes("μορφολογ") || /^2\./.test(h)) sec.morph = c;
+        else if (h.includes("syntax") || h.includes("syntact") || h.includes("σύνταξ") || h.includes("συντακτ") || /^3\./.test(h)) sec.syntax = c;
+        else if (h.includes("vocab") || h.includes("lexic") || h.includes("λεξιλόγ") || h.includes("σημασιολογ") || /^4\./.test(h)) sec.vocab = c;
+        else if (h.includes("paradigm") || h.includes("inflect") || h.includes("παραδείγμ") || h.includes("κλίση") || /^5\./.test(h)) sec.paradigms = c;
+        else if (h.includes("realia") || h.includes("historic") || h.includes("πραγματολογ")) sec.realia = c;
+        else if (h.includes("evaluat") || h.includes("rubric") || h.includes("criteria") || h.includes("κριτήρι")) sec.rubric = c;
+      }
+      const uText = (sec.orig || "").trim();
+      if (uText) {
+        const uItems = parseMorphologyItems(sec.morph || "");
+        allMorphItems.push(...uItems);
+        allOrigTexts.push(uText);
+        if (sec.morph) allMorphMd.push(sec.morph);
+        if (sec.syntax) allSyntaxMd.push(sec.syntax);
+        if (sec.vocab) allVocabMd.push(sec.vocab);
+        if (sec.paradigms) allParadigmsMd.push(sec.paradigms);
+        if (sec.realia) allRealiaMd.push(sec.realia);
+        units.push({
+          unitId: `${secId}::1`,
+          index: 1,
+          label: shortLabel,
+          text: uText,
+          morphologyItems: uItems,
+          morphologyMd: sec.morph || "",
+          syntaxMd: sec.syntax || "",
+          vocabularyMd: sec.vocab || "",
+          paradigmsMd: sec.paradigms || "",
+          realiaMd: sec.realia || "",
+          evaluationRubricMd: sec.rubric || ""
+        });
+      }
+    }
+
+    if (!units.length) continue;
+
+    sections.push({
+      id: secId,
+      shortLabel,
+      title,
+      originalText: allOrigTexts.join(" "),
+      stageCue: Array.from(new Set(stageCues)).join(" · "),
+      units,
+      morphologyItems: allMorphItems,
+      morphologyMd: allMorphMd.join("\n"),
+      syntaxMd: allSyntaxMd.join("\n\n"),
+      vocabularyMd: allVocabMd.join("\n"),
+      paradigmsMd: allParadigmsMd.join("\n\n"),
+      realiaMd: allRealiaMd.join("\n")
+    });
+  }
+
+  if (!sections.length) {
+    throw new Error("No sections (`## ...`) with `#### Original Text` were found in this Markdown file. Download the template (.md) to see the expected structure.");
+  }
+
+  const slug = slugifyTitle(plainTitle);
+  const isLysias12 = /λυσίας.*ἐρατοσθέν|κατὰ\s+ἐρατοσθέν/i.test(plainTitle);
+  const workId = isLysias12 ? "lysias12" : `${slug}_${hashString(plainTitle).slice(0, 5)}`;
+
+  return {
+    id: workId,
+    titleMd,
+    plainTitle,
+    editionMd,
+    editionPlain,
+    slug,
+    rawMd: raw,
+    sections,
+    totalPeriods: sections.reduce((acc, s) => acc + s.units.length, 0),
+    smythCount: (raw.match(/Smyth\s+§§?\s*\d+/gi) || []).length
+  };
+}
+
+// === PERSEUS SMYTH GREEK GRAMMAR LINKER ===
+const SMYTH_BASE_URL = "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0007";
+
+function smythUrl(paraNum) {
+  const n = Number(String(paraNum).replace(/[^0-9]/g, ""));
+  if (!n || n < 1 || n > 3050) return SMYTH_BASE_URL;
+  return `${SMYTH_BASE_URL}:smythp=${n}`;
+}
+
+function linkifySmythNumList(numStr, isPlural) {
+  if (!isPlural) {
+    return numStr.replace(/^(\d{1,4}[a-d]?)(\s*[–\-]\s*(\d{1,4}[a-d]?))?/i, (m, n1, dashPart, n2) => {
+      const a1 = `<a class="smyth-link" href="${smythUrl(n1)}" target="_blank" rel="noopener" title="Open Smyth §${n1} (Perseus)">${n1}</a>`;
+      if (n2) {
+        const a2 = `<a class="smyth-link" href="${smythUrl(n2)}" target="_blank" rel="noopener" title="Open Smyth §${n2} (Perseus)">${n2}</a>`;
+        return a1 + dashPart.replace(n2, a2);
+      }
+      return a1;
+    });
+  }
+  return numStr.replace(/\b(\d{1,4}[a-d]?)\b/gi, (m, num) => {
+    const n = Number(num.replace(/[^0-9]/g, ""));
+    if (n < 1 || n > 3050) return m;
+    return `<a class="smyth-link" href="${smythUrl(num)}" target="_blank" rel="noopener" title="Open Smyth §${num} (Perseus)">${num}</a>`;
+  });
+}
+
+function linkifySmythRefs(html, allowBareSmyth = false) {
+  if (!html) return "";
+  const tokens = html.split(/(<[^>]+>)/g);
+  let insideAnchor = false;
+  return tokens.map((tok) => {
+    if (tok.startsWith("<")) {
+      if (/^<a\b/i.test(tok)) insideAnchor = true;
+      else if (/^<\/a>/i.test(tok)) insideAnchor = false;
+      return tok;
+    }
+    if (insideAnchor || !tok) return tok;
+    let out = tok;
+    out = out.replace(/(Smyth\s*,?\s*§§?\s*)(\d{1,4}[a-d]?(?:\s*[,–\-]\s*(?:§§?\s*)?\d{1,4}[a-d]?)*)/gi, (_, prefix, nums) => {
+      return prefix + linkifySmythNumList(nums, /§§|,/.test(prefix + nums));
+    });
+    if (allowBareSmyth) {
+      const sub = out.split(/(<a\b[^>]*>.*?<\/a>)/g);
+      out = sub.map((part) => {
+        if (part.startsWith("<a")) return part;
+        return part.replace(/(§§?\s*)(\d{1,4}[a-d]?(?:\s*[,–\-]\s*(?:§§?\s*)?\d{1,4}[a-d]?)*)/gi, (_, prefix, nums) => {
+          return prefix + linkifySmythNumList(nums, /§§|,/.test(prefix + nums));
+        });
+      }).join("");
+    }
+    return out;
+  }).join("");
+}
+
+// === APP STATE ===
+let state = {
+  works: [],        // Array of parsed work objects ({ id, titleMd, plainTitle, slug, rawMd, sections, isEmbedded, ... })
+  activeWork: null,
+  flatUnits: [],
+  flatIdx: 0,
+  activeTab: "workspace", // "workspace" | "fulltext"
+  showFullTextTranslations: false,
+  showContext: false,
+  filter: "all",
+  search: "",
+  selectedTokenIndices: new Set(),
+  lastClickedTokenIdx: null,
+  tokens: [],
+  progress: {},     // Per active work: { [unitId]: { translation, status, attempts, lastFeedback, helpUsed, cachedHints } }
+  settings: {
+    apiKey: "",
+    model: "gemini-4-hydrogen",
+    customModel: "",
+    studentName: "",
+    useNotesForEval: true
+  }
+};
+
+function currentEntry() {
+  return state.flatUnits[state.flatIdx];
+}
+
+function progressKeyForWork(workId) {
+  return `ag_studio_progress_v1::${workId}`;
+}
+
+function loadSettings() {
+  try {
+    const savedS = localStorage.getItem(STORAGE_SETTINGS_KEY);
+    if (savedS) {
+      state.settings = { ...state.settings, ...JSON.parse(savedS) };
+      if (["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"].includes(state.settings.model)) {
+        state.settings.model = "gemini-4-hydrogen";
+        saveSettings();
+      }
+    }
+  } catch (e) { console.warn("Failed loading settings", e); }
+}
+
+function saveSettings() {
+  try {
+    localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(state.settings));
+  } catch (e) { console.warn("Failed saving settings", e); }
+  updateApiIndicator();
+}
+
+function loadProgressForWork(workId) {
+  try {
+    const key = progressKeyForWork(workId);
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+    // Seamless migration of existing Lysias 12 progress!
+    if (workId === "lysias12") {
+      const legacy = localStorage.getItem(LEGACY_LYSIAS_PROGRESS_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        try { localStorage.setItem(key, legacy); } catch (_) {}
+        return parsed;
+      }
+    }
+  } catch (e) { console.warn("Failed loading progress", e); }
+  return {};
+}
+
+function saveProgress() {
+  if (!state.activeWork) return;
+  try {
+    localStorage.setItem(progressKeyForWork(state.activeWork.id), JSON.stringify(state.progress));
+  } catch (e) { console.warn("Failed saving progress", e); }
+  updateProgressPill();
+}
+
+function saveCustomWorksToStorage() {
+  const custom = state.works
+    .filter(w => !w.isEmbedded)
+    .map(w => ({ id: w.id, filename: w.filename || "", rawMd: w.rawMd, addedAt: w.addedAt || "" }));
+  try {
+    localStorage.setItem(STORAGE_WORKS_KEY, JSON.stringify(custom));
+    return true;
+  } catch (e) {
+    console.warn("Storage quota exceeded when saving custom works", e);
+    return false;
+  }
+}
+
+function loadWorksLibrary() {
+  state.works = [];
+  if (EMBEDDED_WORK_MD && EMBEDDED_WORK_MD.trim()) {
+    try {
+      const emb = parseNotesMarkdown(EMBEDDED_WORK_MD, "Embedded Text");
+      emb.isEmbedded = true;
+      state.works.push(emb);
+    } catch (e) {
+      console.error("Failed parsing embedded work", e);
+    }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_WORKS_KEY) || "[]");
+    if (Array.isArray(saved)) {
+      for (const entry of saved) {
+        if (!entry || !entry.rawMd) continue;
+        try {
+          const w = parseNotesMarkdown(entry.rawMd, entry.filename || "Uploaded Text");
+          w.isEmbedded = false;
+          w.filename = entry.filename || "";
+          w.addedAt = entry.addedAt || "";
+          // Avoid duplicating if same ID as embedded work
+          const existingIdx = state.works.findIndex(x => x.id === w.id);
+          if (existingIdx === -1) state.works.push(w);
+          else if (!state.works[existingIdx].isEmbedded) state.works[existingIdx] = w;
+        } catch (err) {
+          console.warn("Skipping invalid stored work", err);
+        }
+      }
+    }
+  } catch (e) { console.warn("Failed loading stored works", e); }
+}
+
+function activateWork(workId) {
+  const target = state.works.find(w => w.id === workId) || state.works[0];
+  if (!target) return;
+
+  state.activeWork = target;
+  state.flatUnits = [];
+  target.sections.forEach((sec, secIdx) => {
+    sec.units.forEach((unit, unitIdx) => {
+      state.flatUnits.push({ secIdx, unitIdx, sec, unit });
+    });
+  });
+
+  state.progress = loadProgressForWork(target.id);
+  state.search = "";
+  state.filter = "all";
+  document.getElementById("searchInput").value = "";
+  document.querySelectorAll(".filter-pill").forEach(p => p.classList.toggle("active", p.dataset.filter === "all"));
+
+  // Update branding, edition citation & page title dynamically
+  document.title = `${target.plainTitle} — Ancient Greek TranslAItion Lab`;
+  document.getElementById("workTitleHeading").innerHTML = formatTitleHtml(target.titleMd);
+  document.getElementById("brandEmblem").textContent = getEmblemLetter(target.plainTitle);
+
+  const edSub = document.getElementById("editionSubtitle");
+  const edFoot = document.getElementById("editionFooterNote");
+  if (target.editionMd) {
+    edSub.innerHTML = `Edition: ${formatTitleHtml(target.editionMd)} · `;
+    edSub.style.display = "inline";
+    edFoot.innerHTML = `Text edition: ${formatTitleHtml(target.editionMd)}`;
+    edFoot.classList.remove("hidden");
+  } else {
+    edSub.textContent = "Ancient Greek TranslAItion Lab · ";
+    edSub.style.display = "inline";
+    edFoot.innerHTML = "";
+    edFoot.classList.add("hidden");
+  }
+
+  try { localStorage.setItem(STORAGE_ACTIVE_WORK_KEY, target.id); } catch (_) {}
+
+  updateProgressPill();
+  selectFlatUnit(0);
+  if (state.activeTab === "fulltext") renderFullTextView(false);
+}
+
+function getUnitProgress(unitId) {
+  if (!state.progress[unitId]) {
+    state.progress[unitId] = {
+      translation: "",
+      status: "none",
+      attempts: [],
+      lastFeedback: null,
+      helpUsed: { morphL1: 0, morphL2: 0, syntaxL1: 0, syntaxL2: 0 },
+      cachedHints: {}
+    };
+  }
+  return state.progress[unitId];
+}
+
+function isAccurateStatus(st) {
+  return st === "accurate" || st === "satisfactory";
+}
+
+function isDoneStatus(st) {
+  return isAccurateStatus(st) || st === "generally_correct";
+}
+
+function dotClassForStatus(st) {
+  if (isAccurateStatus(st)) return "dot-green";
+  if (st === "generally_correct") return "dot-general";
+  if (st === "progress") return "dot-amber";
+  return "dot-grey";
+}
+
+function getSectionSummaryStatus(sec) {
+  const total = sec.units.length;
+  let done = 0;
+  let accurateCount = 0;
+  let started = 0;
+  for (const u of sec.units) {
+    const st = state.progress[u.unitId]?.status || "none";
+    if (isAccurateStatus(st)) { accurateCount++; done++; started++; }
+    else if (st === "generally_correct") { done++; started++; }
+    else if (st === "progress" || (state.progress[u.unitId]?.translation || "").trim()) { started++; }
+  }
+  let status = "none";
+  if (accurateCount === total && total > 0) status = "accurate";
+  else if (done === total && total > 0) status = "generally_correct";
+  else if (started > 0) status = "progress";
+  return { total, done, accurateCount, started, status };
+}
+
+function getActiveModel() {
+  return state.settings.model === "custom"
+    ? (state.settings.customModel.trim() || "gemini-4-hydrogen")
+    : state.settings.model;
+}
+
+// === MARKDOWN LITE RENDERER ===
+function renderMarkdownLite(md) {
+  if (!md) return "";
+  const lines = md.split(/\r?\n/);
+  let html = "";
+  let openLists = [];
+
+  function formatInline(txt) {
+    let out = escapeHtml(txt);
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    out = out.replace(/\\(\[|\])/g, "$1");
+    return out;
+  }
+
+  for (const rawLine of lines) {
+    const m = rawLine.match(/^(\s*)\*\s+(.*)$/);
+    if (m) {
+      const indent = m[1].length;
+      const content = m[2];
+      while (openLists.length > 0 && openLists[openLists.length - 1] > indent) {
+        html += "</ul>";
+        openLists.pop();
+      }
+      if (openLists.length === 0 || openLists[openLists.length - 1] < indent) {
+        html += "<ul>";
+        openLists.push(indent);
+      }
+      html += `<li>${formatInline(content)}</li>`;
+    } else {
+      while (openLists.length > 0) {
+        html += "</ul>";
+        openLists.pop();
+      }
+      if (rawLine.trim()) {
+        html += `<p style="margin:6px 0;">${formatInline(rawLine.trim())}</p>`;
+      }
+    }
+  }
+  while (openLists.length > 0) {
+    html += "</ul>";
+    openLists.pop();
+  }
+  return html;
+}
+
+// === TOKENIZER FOR ANCIENT GREEK TEXT ===
+function tokenizeGreek(text) {
+  const regex = /(\(\d+\)|<[^>]+>|[Α-Ωα-ωά-ώἀ-ῼ]+(?:[’']|)?|\n|\s+|[^\sΑ-Ωα-ωά-ώἀ-ῼ]+)/g;
+  const parts = text.match(regex) || [];
+  let wordCounter = 0;
+  return parts.map((part) => {
+    if (part === "\n") return { type: "newline", text: "\n" };
+    if (/^\s+$/.test(part)) return { type: "space", text: part };
+    if (/[Α-Ωα-ωά-ώἀ-ῼ]/.test(part)) {
+      return { type: "word", wordIdx: wordCounter++, text: part, norm: normGreek(part) };
+    }
+    return { type: "punct", text: part };
+  });
+}
+
+function getSelectedWords() {
+  const idxs = Array.from(state.selectedTokenIndices).sort((a, b) => a - b);
+  return idxs.map(i => state.tokens.find(t => t.type === "word" && t.wordIdx === i)).filter(Boolean);
+}
+
+function getSelectedPhraseText() {
+  return getSelectedWords().map(w => w.text).join(" ");
+}
+
+// === MATCHING SELECTED WORDS TO NOTES ===
+function matchMorphologyForWords(unit, sec, selectedWords) {
+  const pool = unit.morphologyItems.length ? unit.morphologyItems : sec.morphologyItems;
+  const matched = [];
+  const usedIdx = new Set();
+  for (const w of selectedWords) {
+    let idx = pool.findIndex((it, k) => !usedIdx.has(k) && it.keys.includes(w.norm));
+    if (idx === -1) idx = pool.findIndex((it) => it.keys.includes(w.norm));
+    if (idx === -1 && w.norm.length >= 2) {
+      idx = pool.findIndex((it) => it.keys.some(k => k.startsWith(w.norm) || w.norm.startsWith(k)));
+    }
+    let item = idx !== -1 ? pool[idx] : null;
+    if (idx !== -1) usedIdx.add(idx);
+    if (!item && pool !== sec.morphologyItems) {
+      item = sec.morphologyItems.find((it) => it.keys.includes(w.norm)) ||
+             (w.norm.length >= 2 ? sec.morphologyItems.find((it) => it.keys.some(k => k.startsWith(w.norm) || w.norm.startsWith(k))) : null);
+    }
+    matched.push({ token: w.text, item });
+  }
+  return matched;
+}
+
+function matchBulletsByWords(md, selectedWords) {
+  if (!md) return "";
+  const norms = selectedWords.map(w => w.norm).filter(n => n.length >= 2);
+  if (!norms.length) return "";
+  return md.split(/\r?\n/).filter(ln => {
+    const lnNorm = normGreek(ln);
+    return norms.some(n => lnNorm.includes(n));
+  }).join("\n");
+}
+
+function matchSyntaxBlocks(syntaxMd, selectedWords) {
+  if (!syntaxMd) return "";
+  const norms = selectedWords.map(w => w.norm).filter(n => n.length >= 2);
+  if (!norms.length) return syntaxMd;
+  const lines = syntaxMd.split(/\r?\n/);
+  const blocks = [];
+  let cur = [];
+  for (const ln of lines) {
+    if (/^\*\s+/.test(ln)) {
+      if (cur.length) blocks.push(cur.join("\n"));
+      cur = [ln];
+    } else if (ln.trim()) {
+      cur.push(ln);
+    }
+  }
+  if (cur.length) blocks.push(cur.join("\n"));
+  const matched = blocks.filter(b => {
+    const bn = normGreek(b);
+    return norms.some(n => bn.includes(n));
+  });
+  return matched.length ? matched.join("\n") : "";
+}
+
+// === RENDERING ===
+function updateProgressPill() {
+  const total = state.flatUnits.length;
+  let done = 0;
+  for (const entry of state.flatUnits) {
+    if (isDoneStatus(state.progress[entry.unit.unitId]?.status)) done++;
+  }
+  document.getElementById("progressPill").textContent = `${done} / ${total} periods`;
+}
+
+function updateApiIndicator() {
+  const dot = document.getElementById("apiDot");
+  dot.className = (state.settings.apiKey && state.settings.apiKey.trim().length > 10)
+    ? "dot dot-green"
+    : "dot dot-amber";
+}
+
+function renderSidebar() {
+  const listEl = document.getElementById("sectionList");
+  const q = normGreek(state.search);
+  const qRaw = state.search.trim().toLowerCase();
+  const activeSecIdx = currentEntry() ? currentEntry().secIdx : -1;
+  listEl.innerHTML = "";
+  if (!state.activeWork) return;
+
+  state.activeWork.sections.forEach((sec, secIdx) => {
+    const summary = getSectionSummaryStatus(sec);
+    if (state.filter === "progress" && summary.status !== "progress") return;
+    if (state.filter === "satisfactory" && !isDoneStatus(summary.status)) return;
+    if (qRaw) {
+      const hay = (sec.title + " " + sec.shortLabel).toLowerCase();
+      const hayNorm = normGreek(sec.originalText);
+      if (!hay.includes(qRaw) && !(q && hayNorm.includes(q))) return;
+    }
+
+    const btn = document.createElement("button");
+    btn.className = "section-item" + (secIdx === activeSecIdx ? " active" : "");
+    const dotClass = dotClassForStatus(summary.status);
+    const preview = sec.originalText.replace(/^\(\d+\)\s*/, "").slice(0, 36);
+    const fracLabel = isAccurateStatus(summary.status)
+      ? `✓ ${summary.total}/${summary.total}`
+      : (summary.status === "generally_correct" ? `~ ${summary.total}/${summary.total}` : `${summary.done}/${summary.total}`);
+    btn.innerHTML = `
+      <span class="dot ${dotClass}"></span>
+      <span class="section-badge">${escapeHtml(sec.shortLabel)}</span>
+      <span class="section-preview">${escapeHtml(preview)}</span>
+      <span class="section-frac ${isDoneStatus(summary.status) ? "done" : ""}">${fracLabel}</span>
+    `;
+    btn.addEventListener("click", () => {
+      let targetUnitIdx = sec.units.findIndex(u => !isDoneStatus(state.progress[u.unitId]?.status));
+      if (targetUnitIdx === -1) targetUnitIdx = 0;
+      const fIdx = state.flatUnits.findIndex(e => e.secIdx === secIdx && e.unitIdx === targetUnitIdx);
+      selectFlatUnit(fIdx !== -1 ? fIdx : 0);
+      if (state.activeTab === "fulltext") {
+        renderFullTextView(false);
+        const paraEl = document.querySelector(`#fullTextBody [data-sec-idx="${secIdx}"]`);
+        if (paraEl) paraEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.getElementById("sidebar").classList.remove("open");
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+function renderPeriodBar() {
+  const entry = currentEntry();
+  if (!entry) return;
+  const { sec, unitIdx } = entry;
+  const bar = document.getElementById("periodBar");
+  const pillsEl = document.getElementById("periodPills");
+  const ctxStrip = document.getElementById("contextStrip");
+
+  if (sec.units.length <= 1) {
+    bar.style.display = "none";
+    ctxStrip.classList.add("hidden");
+    return;
+  }
+
+  bar.style.display = "flex";
+  pillsEl.innerHTML = "";
+  sec.units.forEach((u, idx) => {
+    const st = state.progress[u.unitId]?.status || "none";
+    const dotClass = dotClassForStatus(st);
+    const btn = document.createElement("button");
+    btn.className = "period-pill" + (idx === unitIdx ? " active" : "");
+    btn.innerHTML = `<span class="dot ${dotClass}"></span> Period ${idx + 1}`;
+    btn.addEventListener("click", () => {
+      const fIdx = state.flatUnits.findIndex(e => e.sec === sec && e.unitIdx === idx);
+      if (fIdx !== -1) selectFlatUnit(fIdx);
+    });
+    pillsEl.appendChild(btn);
+  });
+
+  if (state.showContext) {
+    ctxStrip.classList.remove("hidden");
+    ctxStrip.innerHTML = `<div class="context-strip-label">Full section context (${escapeHtml(sec.shortLabel)}) — click any period to jump to it:</div>`;
+    sec.units.forEach((u, idx) => {
+      const sp = document.createElement("span");
+      sp.className = "ctx-seg" + (idx === unitIdx ? " active" : "");
+      sp.textContent = u.text + " ";
+      sp.title = `Jump to Period ${idx + 1}`;
+      sp.addEventListener("click", () => {
+        const fIdx = state.flatUnits.findIndex(e => e.sec === sec && e.unitIdx === idx);
+        if (fIdx !== -1) selectFlatUnit(fIdx);
+      });
+      ctxStrip.appendChild(sp);
+    });
+  } else {
+    ctxStrip.classList.add("hidden");
+  }
+}
+
+function renderGreekText() {
+  const entry = currentEntry();
+  if (!entry) return;
+  const { sec, unit, unitIdx } = entry;
+  state.tokens = tokenizeGreek(unit.text);
+  const box = document.getElementById("greekTextBox");
+  box.innerHTML = "";
+
+  state.tokens.forEach((tok) => {
+    if (tok.type === "newline") {
+      box.appendChild(document.createElement("br"));
+    } else if (tok.type === "word") {
+      const sp = document.createElement("span");
+      sp.className = "greek-token" + (state.selectedTokenIndices.has(tok.wordIdx) ? " selected" : "");
+      sp.textContent = tok.text;
+      sp.dataset.wordIdx = tok.wordIdx;
+      sp.addEventListener("click", (ev) => handleTokenClick(tok.wordIdx, ev));
+      box.appendChild(sp);
+    } else {
+      const sp = document.createElement("span");
+      sp.className = "greek-punct";
+      sp.textContent = tok.text;
+      box.appendChild(sp);
+    }
+  });
+
+  const cueWrap = document.getElementById("stageCueWrap");
+  if (sec.stageCue && unitIdx === sec.units.length - 1) {
+    cueWrap.innerHTML = `<span class="stage-cue-tag">${escapeHtml(sec.stageCue)} (procedural / stage cue)</span>`;
+  } else {
+    cueWrap.innerHTML = "";
+  }
+  updateSelectionBanner();
+}
+
+function handleTokenClick(wordIdx, ev) {
+  if (ev.shiftKey && state.lastClickedTokenIdx !== null) {
+    const start = Math.min(state.lastClickedTokenIdx, wordIdx);
+    const end = Math.max(state.lastClickedTokenIdx, wordIdx);
+    for (let i = start; i <= end; i++) state.selectedTokenIndices.add(i);
+  } else {
+    if (state.selectedTokenIndices.has(wordIdx)) state.selectedTokenIndices.delete(wordIdx);
+    else state.selectedTokenIndices.add(wordIdx);
+  }
+  state.lastClickedTokenIdx = wordIdx;
+  document.querySelectorAll("#greekTextBox .greek-token").forEach((el) => {
+    const idx = Number(el.dataset.wordIdx);
+    el.classList.toggle("selected", state.selectedTokenIndices.has(idx));
+  });
+  updateSelectionBanner();
+}
+
+function updateSelectionBanner() {
+  const banner = document.getElementById("selectionBanner");
+  const phrase = getSelectedPhraseText();
+  if (phrase) {
+    banner.classList.remove("hidden");
+    document.getElementById("selectedPhraseDisplay").textContent = `"${phrase}"`;
+  } else {
+    banner.classList.add("hidden");
+  }
+}
+
+function renderStatusTag(st) {
+  const el = document.getElementById("sectionStatusTag");
+  if (isAccurateStatus(st)) {
+    el.className = "status-tag status-satisfactory";
+    el.textContent = "✓ Accurate";
+  } else if (st === "generally_correct") {
+    el.className = "status-tag status-general";
+    el.textContent = "Generally correct";
+  } else if (st === "progress") {
+    el.className = "status-tag status-progress";
+    el.textContent = "In progress";
+  } else {
+    el.className = "status-tag status-none";
+    el.textContent = "Not started";
+  }
+}
+
+function renderFeedback(fb) {
+  const container = document.getElementById("feedbackContainer");
+  container.innerHTML = "";
+  if (!fb) return;
+
+  if (fb.error) {
+    container.innerHTML = `
+      <div class="feedback-banner error">
+        <div class="feedback-banner-title">Communication Error</div>
+        <div>${escapeHtml(fb.error)}</div>
+      </div>
+    `;
+    return;
+  }
+
+  const isAcc = isAccurateStatus(fb.status);
+  const isGen = fb.status === "generally_correct";
+  const canProceed = isAcc || isGen;
+  const hasNext = state.flatIdx < state.flatUnits.length - 1;
+  const bannerCls = isAcc ? "accurate" : (isGen ? "generally_correct" : "needs_revision");
+  const bannerTitle = isAcc
+    ? "✓ Accurate Translation"
+    : (isGen ? "Generally Correct (can be refined for precision)" : "Needs Revision");
+
+  const banner = document.createElement("div");
+  banner.className = `feedback-banner ${bannerCls}`;
+  banner.innerHTML = `
+    <div class="feedback-banner-title">
+      <span>${bannerTitle}</span>
+      ${canProceed && hasNext ? `<button class="btn btn-xs ${isAcc ? "btn-primary" : ""}" id="btnNextAfterSuccess">Next period →</button>` : ""}
+    </div>
+    <div>${escapeHtml(fb.summary || "")}</div>
+    ${fb.strengths && fb.strengths.length ? `
+      <ul class="feedback-list">
+        ${fb.strengths.map(s => `<li><strong>Well done:</strong> ${escapeHtml(s)}</li>`).join("")}
+      </ul>
+    ` : ""}
+  `;
+  container.appendChild(banner);
+
+  const nextBtn = document.getElementById("btnNextAfterSuccess");
+  if (nextBtn) nextBtn.addEventListener("click", () => selectFlatUnit(state.flatIdx + 1));
+
+  if (fb.issues && fb.issues.length) {
+    fb.issues.forEach((iss) => {
+      const card = document.createElement("div");
+      card.className = "issue-card";
+      card.innerHTML = `
+        <div class="issue-head">
+          <span class="issue-phrase">${escapeHtml(iss.phrase_greek || "")}</span>
+          <span class="issue-type">${escapeHtml(iss.issue_type || "hint")}</span>
+        </div>
+        <div>${escapeHtml(iss.hint || "")}</div>
+        ${iss.handbook_ref ? `<span class="ref-chip">${linkifySmythRefs(escapeHtml(iss.handbook_ref), true)}</span>` : ""}
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  if (fb.next_step && !isAcc) {
+    const ns = document.createElement("div");
+    ns.className = "next-step-box";
+    ns.innerHTML = `<strong>${isGen ? "For greater precision:" : "Next step:"}</strong> ${escapeHtml(fb.next_step)}`;
+    container.appendChild(ns);
+  }
+}
+
+function renderHistory(prog) {
+  const box = document.getElementById("historyBox");
+  const itemsEl = document.getElementById("historyItems");
+  const countEl = document.getElementById("attemptCountLabel");
+  const count = prog.attempts.length;
+  countEl.textContent = count === 1 ? "1 attempt" : `${count} attempts`;
+
+  if (!count) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  document.getElementById("historySummary").textContent = `Attempt history (${count})`;
+  itemsEl.innerHTML = "";
+  [...prog.attempts].reverse().forEach((att, revIdx) => {
+    const num = count - revIdx;
+    const div = document.createElement("div");
+    div.className = "history-entry";
+    const statusTxt = isAccurateStatus(att.status)
+      ? "✓ Accurate"
+      : (att.status === "generally_correct" ? "Generally correct" : "Needs revision");
+    div.innerHTML = `
+      <div class="history-meta">
+        <span><strong>Attempt #${num}</strong> · ${statusTxt}</span>
+        <span>${escapeHtml(att.timestamp || "")}</span>
+      </div>
+      <div class="history-translation">${escapeHtml(att.translation)}</div>
+      <div style="color:var(--ink-muted);">${escapeHtml(att.summary || "")}</div>
+    `;
+    itemsEl.appendChild(div);
+  });
+}
+
+function selectFlatUnit(idx) {
+  if (!state.flatUnits.length) return;
+  state.flatIdx = Math.max(0, Math.min(state.flatUnits.length - 1, idx));
+  state.selectedTokenIndices.clear();
+  state.lastClickedTokenIdx = null;
+  document.getElementById("helpOutput").classList.add("hidden");
+
+  const { sec, unit, unitIdx } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+
+  document.getElementById("sectionTitle").textContent = sec.title;
+  const subPill = document.getElementById("unitSubtitlePill");
+  if (sec.units.length > 1) {
+    subPill.style.display = "inline-block";
+    subPill.textContent = `Period ${unitIdx + 1} / ${sec.units.length}`;
+    document.getElementById("greekCardHeading").textContent = `Original Text (${unit.label})`;
+  } else {
+    subPill.style.display = "none";
+    document.getElementById("greekCardHeading").textContent = `Original Text (${sec.shortLabel})`;
+  }
+
+  document.getElementById("btnPrev").disabled = state.flatIdx === 0;
+  document.getElementById("btnNext").disabled = state.flatIdx === state.flatUnits.length - 1;
+
+  document.getElementById("translationInput").value = prog.translation || "";
+  renderStatusTag(prog.status);
+  renderPeriodBar();
+  renderGreekText();
+  renderFeedback(prog.lastFeedback);
+  renderHistory(prog);
+  renderSidebar();
+}
+
+// === FULL TEXT VIEW TAB ===
+function switchViewTab(tab) {
+  state.activeTab = tab === "fulltext" ? "fulltext" : "workspace";
+  const isFull = state.activeTab === "fulltext";
+  document.getElementById("tabWorkspace").classList.toggle("active", !isFull);
+  document.getElementById("tabWorkspace").setAttribute("aria-selected", String(!isFull));
+  document.getElementById("tabFullText").classList.toggle("active", isFull);
+  document.getElementById("tabFullText").setAttribute("aria-selected", String(isFull));
+  document.getElementById("workspaceView").classList.toggle("hidden", isFull);
+  document.getElementById("fullTextView").classList.toggle("hidden", !isFull);
+  if (isFull) renderFullTextView(true);
+}
+
+function renderFullTextView(scrollToActive = false) {
+  if (!state.activeWork) return;
+  const w = state.activeWork;
+  document.getElementById("fullTextTitle").innerHTML = formatTitleHtml(w.titleMd);
+  const edEl = document.getElementById("fullTextEdition");
+  if (w.editionMd) {
+    edEl.innerHTML = `Edition: ${formatTitleHtml(w.editionMd)}`;
+    edEl.classList.remove("hidden");
+  } else {
+    edEl.innerHTML = "";
+    edEl.classList.add("hidden");
+  }
+
+  const toggleBtn = document.getElementById("btnToggleFullTextTrans");
+  toggleBtn.textContent = state.showFullTextTranslations
+    ? "Hide my translations"
+    : "Show my translations";
+
+  const body = document.getElementById("fullTextBody");
+  body.innerHTML = "";
+  const activeUnitId = currentEntry()?.unit?.unitId || "";
+  let activeSpan = null;
+
+  w.sections.forEach((sec, secIdx) => {
+    const p = document.createElement("p");
+    p.className = "ft-para";
+    p.dataset.secIdx = String(secIdx);
+
+    const numSpan = document.createElement("span");
+    numSpan.className = "ft-para-num";
+    numSpan.textContent = `[${sec.shortLabel.replace(/^§/, "")}]`;
+    p.appendChild(numSpan);
+
+    sec.units.forEach((u, uIdx) => {
+      const fIdx = state.flatUnits.findIndex(e => e.secIdx === secIdx && e.unitIdx === uIdx);
+      const sp = document.createElement("span");
+      const isAct = u.unitId === activeUnitId;
+      sp.className = "ft-unit" + (isAct ? " active" : "");
+      sp.textContent = u.text;
+      sp.title = `Click to open ${u.label} in the Workspace`;
+      sp.addEventListener("click", () => {
+        if (fIdx !== -1) selectFlatUnit(fIdx);
+        switchViewTab("workspace");
+      });
+      if (isAct) activeSpan = sp;
+      p.appendChild(sp);
+      if (uIdx < sec.units.length - 1) p.appendChild(document.createTextNode(" "));
+    });
+
+    body.appendChild(p);
+
+    if (state.showFullTextTranslations) {
+      const res = assembleSectionTranslation(sec);
+      if (res.hasAny) {
+        const trBox = document.createElement("div");
+        trBox.className = "ft-trans-box";
+        trBox.textContent = res.joinedText;
+        body.appendChild(trBox);
+      }
+    }
+
+    if (sec.stageCue) {
+      const cue = document.createElement("div");
+      cue.className = "ft-stage-cue";
+      cue.textContent = sec.stageCue;
+      body.appendChild(cue);
+    }
+  });
+
+  if (scrollToActive && activeSpan) {
+    requestAnimationFrame(() => activeSpan.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }
+}
+
+// === WORKS LIBRARY UI & STANDALONE HTML EXPORT ===
+function renderWorksModal() {
+  const listEl = document.getElementById("worksList");
+  listEl.innerHTML = "";
+  if (!state.works.length) {
+    listEl.innerHTML = `<div style="color:var(--ink-muted); font-size:0.84rem;">No texts loaded yet. Upload a <code>.md</code> notes file above (or download the sample template to test).</div>`;
+    return;
+  }
+
+  state.works.forEach((w) => {
+    const isActive = state.activeWork && state.activeWork.id === w.id;
+    const progMap = isActive ? state.progress : loadProgressForWork(w.id);
+    let done = 0;
+    for (const sec of w.sections) {
+      for (const u of sec.units) {
+        if (isDoneStatus(progMap[u.unitId]?.status)) done++;
+      }
+    }
+
+    const row = document.createElement("div");
+    row.className = "work-row" + (isActive ? " active" : "");
+    row.innerHTML = `
+      <div class="work-row-info">
+        <div class="work-row-title">${formatTitleHtml(w.titleMd)}</div>
+        <div class="work-row-meta">
+          ${w.sections.length} ${w.sections.length === 1 ? "section" : "sections"} · ${w.totalPeriods} ${w.totalPeriods === 1 ? "period" : "periods"} · Progress: <strong>${done}/${w.totalPeriods}</strong>
+          ${w.isEmbedded ? " · <em>embedded</em>" : " · <em>uploaded</em>"}
+          ${w.editionMd ? `<br>Edition: ${formatTitleHtml(w.editionMd)}` : ""}
+        </div>
+      </div>
+      <div class="work-row-actions">
+        ${isActive
+          ? `<span class="status-tag status-satisfactory">Active ✓</span>`
+          : `<button class="btn btn-primary btn-xs" data-open-work="${escapeHtml(w.id)}">Open</button>`
+        }
+        <button class="btn btn-xs" data-pack-html="${escapeHtml(w.id)}" title="Export a self-contained HTML file with only this text for distribution to students">Export HTML</button>
+        ${!w.isEmbedded
+          ? `<button class="btn btn-xs" data-delete-work="${escapeHtml(w.id)}" title="Remove text from library">Delete</button>`
+          : ""
+        }
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+
+  listEl.querySelectorAll("[data-open-work]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activateWork(btn.dataset.openWork);
+      closeModal("worksModal");
+    });
+  });
+  listEl.querySelectorAll("[data-pack-html]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = state.works.find(x => x.id === btn.dataset.packHtml);
+      if (w) exportStandaloneHtmlForWork(w);
+    });
+  });
+  listEl.querySelectorAll("[data-delete-work]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = state.works.find(x => x.id === btn.dataset.deleteWork);
+      if (!w) return;
+      if (!confirm(`Remove "${w.plainTitle}" from your browser library?`)) return;
+      state.works = state.works.filter(x => x.id !== w.id);
+      saveCustomWorksToStorage();
+      if (state.activeWork && state.activeWork.id === w.id && state.works.length) {
+        activateWork(state.works[0].id);
+      }
+      renderWorksModal();
+    });
+  });
+}
+
+function handleUploadNotesFile(file) {
+  const statusEl = document.getElementById("uploadNotesStatus");
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const rawText = String(reader.result || "");
+      const fallbackName = file.name.replace(/\.[^.]+$/, "");
+      const parsed = parseNotesMarkdown(rawText, fallbackName);
+      parsed.isEmbedded = false;
+      parsed.filename = file.name;
+      parsed.addedAt = new Date().toISOString();
+
+      const existingIdx = state.works.findIndex(w => w.id === parsed.id);
+      if (existingIdx !== -1 && !state.works[existingIdx].isEmbedded) {
+        state.works[existingIdx] = parsed;
+      } else if (existingIdx !== -1 && state.works[existingIdx].isEmbedded) {
+        // User uploaded an updated version of the embedded work — give it a distinct custom ID or replace in memory
+        parsed.id = `${parsed.id}_custom`;
+        const cIdx = state.works.findIndex(w => w.id === parsed.id);
+        if (cIdx !== -1) state.works[cIdx] = parsed;
+        else state.works.push(parsed);
+      } else {
+        state.works.push(parsed);
+      }
+
+      const persisted = saveCustomWorksToStorage();
+      activateWork(parsed.id);
+      renderWorksModal();
+      statusEl.innerHTML = `<div class="feedback-banner satisfactory" style="padding:8px 12px; font-size:0.83rem;">
+        ✓ Loaded: <strong>${escapeHtml(parsed.plainTitle)}</strong> (${parsed.sections.length} ${parsed.sections.length === 1 ? "section" : "sections"}, ${parsed.totalPeriods} ${parsed.totalPeriods === 1 ? "period" : "periods"}${parsed.smythCount ? `, ${parsed.smythCount} Smyth refs` : ""}).
+        ${persisted ? "" : "<br><em>Note: this file is too large to persist in localStorage, but it is loaded for this session (you can export it as a standalone HTML package).</em>"}
+      </div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="feedback-banner error" style="padding:8px 12px; font-size:0.83rem;">✕ ${escapeHtml(err.message)}</div>`;
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function exportStandaloneHtmlForWork(work) {
+  const startMarker = "/*__EMBEDDED_" + "WORK_START__*/";
+  const endMarker = "/*__EMBEDDED_" + "WORK_END__*/";
+  const sIdx = PRISTINE_HTML.indexOf(startMarker);
+  const eIdx = PRISTINE_HTML.indexOf(endMarker);
+  if (sIdx === -1 || eIdx === -1) {
+    alert("Could not package a standalone HTML file from this session.");
+    return;
+  }
+  const safeJson = JSON.stringify(work.rawMd).replace(/<\//g, "<\\/");
+  const replacement = `${startMarker}\nconst EMBEDDED_WORK_MD = ${safeJson};\n`;
+  const packedHtml = PRISTINE_HTML.slice(0, sIdx) + replacement + PRISTINE_HTML.slice(eIdx);
+  downloadFile(`${work.slug}_translaition_lab.html`, packedHtml, "text/html;charset=utf-8");
+}
+
+// === GEMINI API CALLER ===
+async function callGemini({ systemInstruction, userPrompt, expectJson = false }) {
+  const apiKey = (state.settings.apiKey || "").trim();
+  if (!apiKey) {
+    openModal("apiModal");
+    throw new Error("Please enter your free Google AI Studio Gemini API Key first.");
+  }
+  const model = getActiveModel();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const payload = {
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+    generationConfig: {
+      temperature: 0.25,
+      ...(expectJson ? { responseMimeType: "application/json" } : {})
+    }
+  };
+
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = data?.error?.message || `HTTP ${resp.status}`;
+    if (resp.status === 400 && /API key/i.test(msg)) {
+      throw new Error("Invalid API Key. Please check it in API Key settings.");
+    }
+    if (resp.status === 429) {
+      throw new Error("Free-tier rate limit temporarily reached. Wait a few seconds or click \"List\" in API Key settings to pick another model.");
+    }
+    throw new Error(`Gemini API Error: ${msg}`);
+  }
+
+  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  if (!text) throw new Error("Gemini returned an empty response. Please try again.");
+  return text;
+}
+
+function parseJsonSafely(text) {
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error("Unexpected response format from Gemini.");
+  }
+}
+
+// === HELP SYSTEM (2 LEVELS × MORPHOLOGY / SYNTAX) ===
+function showHelpPanel(title, htmlContent, opts = {}) {
+  const panel = document.getElementById("helpOutput");
+  document.getElementById("helpOutputTitle").textContent = title;
+  document.getElementById("helpOutputBody").innerHTML = linkifySmythRefs(htmlContent, !!opts.allowBareSmyth);
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showHelpLoading(title) {
+  showHelpPanel(title, `<div style="display:flex; align-items:center; gap:10px; color:var(--ink-muted);"><span class="spinner"></span> Gemini is preparing a pedagogical hint from the philological notes...</div>`);
+}
+
+function handleMorphLevel2(forceFullParagraph = false) {
+  const { sec, unit } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+  prog.helpUsed.morphL2 = (prog.helpUsed.morphL2 || 0) + 1;
+  saveProgress();
+
+  const selected = forceFullParagraph ? [] : getSelectedWords();
+  if (selected.length > 0) {
+    const matches = matchMorphologyForWords(unit, sec, selected);
+    let html = "";
+    const bullets = matches.map(m =>
+      m.item
+        ? `<li><strong>${escapeHtml(m.item.word)}</strong>: ${renderMarkdownLite(m.item.desc).replace(/^<p[^>]*>|<\/p>$/g, "")}</li>`
+        : `<li><strong>${escapeHtml(m.token)}</strong>: <em>No standalone entry found; view the full period analysis below.</em></li>`
+    ).join("");
+    html += `<ul>${bullets}</ul>`;
+
+    const vocabMatch = matchBulletsByWords(unit.vocabularyMd || sec.vocabularyMd, selected);
+    if (vocabMatch) {
+      html += `<div class="help-subblock"><div class="help-subblock-title">Meaning &amp; LSJ</div>${renderMarkdownLite(vocabMatch)}</div>`;
+    }
+    const paraMatch = matchSyntaxBlocks(unit.paradigmsMd || sec.paradigmsMd, selected);
+    if (paraMatch) {
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigm</div>${renderMarkdownLite(paraMatch)}</div>`;
+    }
+    html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllMorph">Show full morphology for this period (${escapeHtml(unit.label)})</button></div>`;
+
+    showHelpPanel(`Morphology · Level 2 ("${getSelectedPhraseText()}")`, html);
+    const btnAll = document.getElementById("btnShowAllMorph");
+    if (btnAll) btnAll.addEventListener("click", () => {
+      state.selectedTokenIndices.clear();
+      renderGreekText();
+      handleMorphLevel2(false);
+    });
+  } else {
+    const morphSrc = forceFullParagraph ? sec.morphologyMd : unit.morphologyMd;
+    const vocabSrc = forceFullParagraph ? sec.vocabularyMd : unit.vocabularyMd;
+    const paraSrc = forceFullParagraph ? sec.paradigmsMd : unit.paradigmsMd;
+
+    let html = renderMarkdownLite(morphSrc || "*No morphology notes available for this period.*");
+    if (vocabSrc) {
+      html += `<div class="help-subblock"><div class="help-subblock-title">Vocabulary &amp; LSJ</div>${renderMarkdownLite(vocabSrc)}</div>`;
+    }
+    if (paraSrc) {
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigms</div>${renderMarkdownLite(paraSrc)}</div>`;
+    }
+    if (!forceFullParagraph && sec.units.length > 1) {
+      html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaMorph">Show morphology for full section (${escapeHtml(sec.shortLabel)})</button></div>`;
+    }
+    const scopeLabel = forceFullParagraph ? `full ${sec.shortLabel}` : unit.label;
+    showHelpPanel(`Morphology · Level 2 (${scopeLabel})`, html);
+    const btnFull = document.getElementById("btnShowFullParaMorph");
+    if (btnFull) btnFull.addEventListener("click", () => handleMorphLevel2(true));
+  }
+}
+
+function handleSyntaxLevel2(forceFullParagraph = false) {
+  const { sec, unit } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+  prog.helpUsed.syntaxL2 = (prog.helpUsed.syntaxL2 || 0) + 1;
+  saveProgress();
+
+  const selected = forceFullParagraph ? [] : getSelectedWords();
+  if (selected.length > 0) {
+    const matched = matchSyntaxBlocks(unit.syntaxMd, selected) || matchSyntaxBlocks(sec.syntaxMd, selected);
+    if (matched) {
+      let html = renderMarkdownLite(matched);
+      html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllSyntax">Show full syntax for this period (${escapeHtml(unit.label)})</button></div>`;
+      showHelpPanel(`Syntax · Level 2 ("${getSelectedPhraseText()}")`, html);
+      const btnAll = document.getElementById("btnShowAllSyntax");
+      if (btnAll) btnAll.addEventListener("click", () => {
+        state.selectedTokenIndices.clear();
+        renderGreekText();
+        handleSyntaxLevel2(false);
+      });
+      return;
+    }
+  }
+  const synSrc = forceFullParagraph ? sec.syntaxMd : unit.syntaxMd;
+  const realiaSrc = forceFullParagraph ? sec.realiaMd : unit.realiaMd;
+  let html = renderMarkdownLite(synSrc || "*No syntax notes available for this period.*");
+  if (realiaSrc) {
+    html += `<div class="help-subblock"><div class="help-subblock-title">Historical / Realia</div>${renderMarkdownLite(realiaSrc)}</div>`;
+  }
+  if (!forceFullParagraph && sec.units.length > 1) {
+    html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaSyntax">Show syntax for full section (${escapeHtml(sec.shortLabel)})</button></div>`;
+  }
+  const scopeLabel = forceFullParagraph ? `full ${sec.shortLabel}` : unit.label;
+  showHelpPanel(`Syntax · Level 2 (${scopeLabel})`, html);
+  const btnFull = document.getElementById("btnShowFullParaSyntax");
+  if (btnFull) btnFull.addEventListener("click", () => handleSyntaxLevel2(true));
+}
+
+async function handleMorphLevel1() {
+  const { sec, unit } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+  const phrase = getSelectedPhraseText();
+  const cacheKey = `v8::en::smyth::morphL1::${phrase || "__UNIT__"}`;
+  const title = phrase
+    ? `Morphology · Level 1 — Hint ("${phrase}")`
+    : `Morphology · Level 1 — Hints (${unit.label})`;
+
+  if (prog.cachedHints[cacheKey]) {
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    return;
+  }
+
+  showHelpLoading(title);
+  try {
+    const selected = getSelectedWords();
+    const relevantMorph = selected.length
+      ? matchMorphologyForWords(unit, sec, selected).map(m => m.item ? `* **${m.item.word}**: ${m.item.desc}` : `* ${m.token}`).join("\n")
+      : unit.morphologyMd;
+
+    const systemInstruction = `You provide LEVEL 1 MORPHOLOGY HELP (a very concise hint in English or a bare reference to H. W. Smyth's Greek Grammar on Perseus).
+
+STRICT RULES:
+1. Start DIRECTLY with Markdown bullets (*). No greetings, no preambles.
+2. Keep every bullet as simple and terse as possible. When a Smyth reference alone is sufficient, DO NOT add filler phrases (no "Identify the verb..." or "Notice carefully...").
+3. Avoid overly obscure or invented terminology.
+4. Strictly ONE piece of information per bullet. Do not add a second bullet if the selected word has only one core morphological feature.
+5. NEVER provide a ready-made translation and NEVER give away the full morphological parsing.
+6. Use ONLY real Smyth paragraph numbers (always formatted as "Smyth §..."), preferring the exact Smyth numbers already present in the reference notes or in the index below.
+
+EXAMPLES OF IDEAL LEVEL 1 HINTS:
+* **εἶναι**: Smyth §768
+* **παύσασθαι**: middle voice of a thematic verb (Smyth §383)
+* **τἀληθῆ**: crasis (Smyth §62)
+* **ἀνάβητε**: root second aorist (Smyth §687)
+
+SMYTH INDEX (MORPHOLOGY):
+${SMYTH_MORPH_INDEX}`;
+
+    const userPrompt = phrase
+      ? `Work: ${state.activeWork.plainTitle}\nPeriod (${unit.label}): ${unit.text}\nSelected: "${phrase}"\n\nReference notes (DO NOT copy verbatim):\n${relevantMorph}\n${unit.paradigmsMd ? "\nParadigms:\n" + unit.paradigmsMd : ""}\n\nGive 1 very simple hint (or a bare "Smyth §..." reference) for each selected word that needs help.`
+      : `Work: ${state.activeWork.plainTitle}\nPeriod (${unit.label}): ${unit.text}\n\nReference notes (DO NOT copy verbatim):\n${unit.morphologyMd}\n${unit.paradigmsMd ? "\nParadigms:\n" + unit.paradigmsMd : ""}\n\nSelect only the 2–4 genuinely challenging forms in this period and give 1 terse hint or bare reference ("Smyth §...") for each.`;
+
+    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false });
+    const html = renderMarkdownLite(reply) +
+      `<div class="help-subblock" style="font-size:0.8rem; color:var(--ink-soft);">Want the complete morphological analysis? Click <strong>Level 2 · Full Analysis</strong>.</div>`;
+    prog.helpUsed.morphL1 = (prog.helpUsed.morphL1 || 0) + 1;
+    prog.cachedHints[cacheKey] = html;
+    saveProgress();
+    showHelpPanel(title, html, { allowBareSmyth: true });
+  } catch (err) {
+    showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
+  }
+}
+
+async function handleSyntaxLevel1() {
+  const { sec, unit } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+  const phrase = getSelectedPhraseText();
+  const cacheKey = `v8::en::smyth::syntaxL1::${phrase || "__UNIT__"}`;
+  const title = phrase
+    ? `Syntax · Level 1 — Hint ("${phrase}")`
+    : `Syntax · Level 1 — Hints (${unit.label})`;
+
+  if (prog.cachedHints[cacheKey]) {
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    return;
+  }
+
+  showHelpLoading(title);
+  try {
+    const selected = getSelectedWords();
+    const relevantSyntax = selected.length
+      ? (matchSyntaxBlocks(unit.syntaxMd, selected) || unit.syntaxMd)
+      : unit.syntaxMd;
+
+    const systemInstruction = `You provide LEVEL 1 SYNTAX HELP showing EXCLUSIVELY syntactic dependency (which word the selected word/phrase connects to), WITHOUT revealing its syntactic role.
+
+STRICT RULES:
+1. Start DIRECTLY with Markdown bullets (*). No greetings, no preambles, no extra explanations.
+2. STRICTLY FORBIDDEN to name the syntactic role or construction type (NEVER write "subject", "object", "predicate", "attributive modifier", "genitive absolute", "causal/temporal/supplementary participle", "dative of possession", "indirect question", etc. — those belong exclusively to Level 2).
+3. Use STRICTLY one of these 4 terse templates:
+   - If it is the main verb of the period: * **word**: main verb
+   - If it is a coordinating conjunction linking to the previous period/clause: * **word**: coordinating conjunction
+   - If it is a subordinating conjunction: * **word**: subordinating conjunction · connects to *<verb>* (optional: · Smyth §...)
+   - For EVERY other word or phrase (including subordinate clause verbs): * **word**: connects to *<word>* (optional: · Smyth §... ONLY when a specific Smyth syntactic rule applies)
+4. Strictly ONE piece of information per bullet. Do not add a redundant second bullet unless there is a second distinct dependency.
+5. NEVER provide a ready-made translation.
+6. Use ONLY real Smyth paragraph numbers ("Smyth §...") from the reference notes or the index below, and ONLY where it adds genuine help (for simple attachments without a special rule, omit Smyth §).
+
+EXAMPLES OF IDEAL LEVEL 1 HINTS:
+* **δοκεῖ**: main verb
+* **καίτοι**: coordinating conjunction
+* **τινες**: connects to *εἶεν*
+* **τῆς κατηγορίας**: connects to *ἄρξασθαι* · Smyth §1345
+* **λέγοντι**: connects to *παύσασθαι* · Smyth §2088
+* **ὥστε**: subordinating conjunction · connects to *εἴργασται* · Smyth §2249
+
+SMYTH INDEX (SYNTAX):
+${SMYTH_SYNTAX_INDEX}`;
+
+    const userPrompt = phrase
+      ? `Work: ${state.activeWork.plainTitle}\nPeriod (${unit.label}): ${unit.text}\n(Section context ${sec.shortLabel}: ${sec.originalText})\nSelected: "${phrase}"\n\nReference syntax notes (DO NOT reveal syntactic roles):\n${relevantSyntax}\n\nGive 1 terse dependency hint ("main verb", "coordinating conjunction", "subordinating conjunction · connects to ...", or "connects to ..." + Smyth § only when a specific rule applies).`
+      : `Work: ${state.activeWork.plainTitle}\nPeriod (${unit.label}): ${unit.text}\n(Section context ${sec.shortLabel}: ${sec.originalText})\n\nReference syntax notes (DO NOT reveal syntactic roles):\n${unit.syntaxMd}\n\nShow only the main verb ("main verb") and 2–3 key attachments ("connects to ..." + Smyth § only when a specific rule applies) for this period.`;
+
+    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false });
+    const html = renderMarkdownLite(reply) +
+      `<div class="help-subblock" style="font-size:0.8rem; color:var(--ink-soft);">Want the complete syntactic analysis? Click <strong>Level 2 · Full Analysis</strong>.</div>`;
+    prog.helpUsed.syntaxL1 = (prog.helpUsed.syntaxL1 || 0) + 1;
+    prog.cachedHints[cacheKey] = html;
+    saveProgress();
+    showHelpPanel(title, html, { allowBareSmyth: true });
+  } catch (err) {
+    showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
+  }
+}
+
+// === TRANSLATION EVALUATION ===
+async function handleEvaluateTranslation() {
+  const { sec, unit } = currentEntry();
+  const prog = getUnitProgress(unit.unitId);
+  const translation = document.getElementById("translationInput").value.trim();
+
+  if (translation.length < 5) {
+    renderFeedback({ error: "Write a translation attempt for the active period before requesting evaluation." });
+    return;
+  }
+
+  const btn = document.getElementById("btnEvaluate");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Evaluating...`;
+  document.getElementById("feedbackContainer").innerHTML = `
+    <div class="feedback-banner" style="background:var(--surface-soft); display:flex; align-items:center; gap:10px;">
+      <span class="spinner"></span> Gemini is evaluating your translation against the philological notes...
+    </div>
+  `;
+
+  try {
+    const prevAttemptsText = prog.attempts.slice(-3).map((a, i) =>
+      `Previous attempt ${i + 1}: ${a.translation}\nFeedback: ${a.summary}`
+    ).join("\n\n");
+
+    const useNotesForEval = state.settings.useNotesForEval !== false;
+    const useHiddenRubric = Boolean(useNotesForEval && unit.evaluationRubricMd);
+    const systemInstruction = `You are a university instructor of Ancient Greek (Socratic pedagogy). You evaluate a student's translation of ONE SPECIFIC PERIOD/CLAUSE from the Ancient Greek work: ${state.activeWork.plainTitle}. Write all feedback in crisp, direct academic English.
+
+STRICT PEDAGOGICAL RULES:
+1. Evaluate EXCLUSIVELY the active period/clause (the rest of the section is provided ONLY as context so you know what pronouns/conjunctions refer to — NEVER ask the student to translate other periods).
+2. DO NOT use salutations or filler openers (no "Dear student", "Great job!", etc.) — write concisely, directly, and academically.
+3. STRICTLY FORBIDDEN to supply a ready-made translation of the period, a whole clause, or even a tricky phrase. Never write "should be translated as '...'" or "means '...'".
+4. Every item in the issues array must be ultra-concise (1 short sentence, ideally <= 10–12 words) containing STRICTLY ONE observation. Point strictly to what needs reconsideration WITHOUT giving away the target meaning or synonyms (e.g., write "Check the exact meaning of this verb." instead of "Check whether the verb means 'order' or 'encourage/advise'."). If the same phrase has two distinct problems, create two separate issue items.
+5. ${useNotesForEval ? `Use the philological notes${useHiddenRubric ? " and hidden evaluation criteria" : ""} as a scholarly anchor and minimum guide — NOT as an exhaustive checklist. ` : ""}BEFORE deciding status, you MUST complete the hidden lexical_check array, auditing every semantically loaded unit of the Greek period one by one (verbs, participles, infinitives, key nouns/adjectives/adverbs, pronouns, prepositions, conjunctions, and particles — skip plain definite articles unless semantically or possessively loaded). For each unit, check exact lexical meaning, stylistic register, tense/aspect, voice, mood, case, and logical relation (e.g., coordinating "and" vs. adversative "but"). Mark as "ok" any natural idiomatic paraphrase or syntactic recasting in the target language that preserves full meaning and nuance. DO NOT flag an omission or case error when a pronoun or object shifts grammatical case naturally due to the target-language verb the student chose (e.g., Greek dative μοι rendered as accusative/direct object "me" with the chosen verb IS present, not omitted; if the verb meaning itself is inaccurate, comment ONLY on the verb and do not add a secondary issue for the pronoun). Rate each entry:
+   - "ok": accurate rendering (including valid idiomatic paraphrases and natural target-language case adaptations),
+   - "minor": subtle imprecision of nuance or register (e.g., slightly off verb register, shifted conjunction like "but" instead of "and", minor loss of tense/aspect or particle nuance),
+   - "error": substantive error in meaning, syntax, morphology, tense/mood, or omission of an important element.
+6. Assign STRICTLY ONE of these THREE status tiers in full consistency with lexical_check:
+   - "accurate" (Accurate rendering — strictly correct): ALL entries in lexical_check are "ok" and the overall syntactic structure accurately conveys the Greek meaning and nuances (free, idiomatic phrasing is fully acceptable as "accurate" when it preserves exact meaning).
+   - "generally_correct" (Generally correct): NO "error" in lexical_check, but at least one "minor" (the overall meaning matches the Greek without major syntactic mistakes or omissions, but there are 1–2 subtle precision issues). In this tier, you MUST report every "minor" as a separate item in issues.
+   - "needs_revision" (Needs revision): at least one "error" in lexical_check (substantive error of syntax, morphology, tense/mood, core meaning, or omission of a key element). Report every "error" (and any "minor") in issues.${useHiddenRubric ? "\n7. Indicative reference translations (if provided in the hidden evaluation criteria) are EXCLUSIVELY an indicative semantic guide and NOT the only correct renderings. Never require wording match with them, and NEVER quote, copy, or reveal their contents to the student." : ""}
+${useHiddenRubric ? "8" : "7"}. Leave handbook_ref EMPTY ("") by default. Fill it with "Smyth §..." ONLY when issue_type is "morphology" or "syntax" AND a specific, genuinely helpful Smyth rule directly explains the error (e.g., participle type, subjunctive/optative usage, special case government, indirect discourse). NEVER attach Smyth § to vocabulary/style issues, omissions, or elementary pronouns/cases${useNotesForEval ? ", and never copy a Smyth § mechanically from the notes if it refers to a different grammatical feature" : ""}.
+
+Return STRICTLY valid JSON with this exact schema (with lexical_check FIRST, strictly before status — lexical_check is an internal audit and is never shown to the student):
+{
+  "lexical_check": [
+    {
+      "greek": "key Greek word, verb, participle, conjunction, or semantic phrase (skip plain articles)",
+      "student": "how the student rendered it (or 'omitted')",
+      "verdict": "ok" | "minor" | "error"
+    }
+  ],
+  "status": "accurate" | "generally_correct" | "needs_revision",
+  "summary": "1 concise sentence summarizing the overall assessment.",
+  "strengths": ["Brief mention of 1–2 elements rendered accurately."],
+  "issues": [
+    {
+      "phrase_greek": "The specific Ancient Greek phrase needing attention",
+      "issue_type": "morphology" | "syntax" | "vocabulary" | "omission" | "style",
+      "hint": "Ultra-concise Socratic hint or question (<= 12 words) WITHOUT a ready translation or target synonyms.",
+      "handbook_ref": "empty \"\" by default · Smyth §... ONLY for a specific morphology/syntax rule"
+    }
+  ],
+  "next_step": "1 brief pointer for the next revision (empty if status == accurate or if issues are self-explanatory)."
+}
+
+SMYTH (Morphology):
+${SMYTH_MORPH_INDEX}
+
+SMYTH (Syntax):
+${SMYTH_SYNTAX_INDEX}`;
+
+    const notesBlock = useNotesForEval
+      ? `REFERENCE PHILOLOGICAL NOTES (HIDDEN GUIDE — NEVER REVEAL READY TRANSLATIONS):
+[Period Morphology]
+${unit.morphologyMd}
+
+[Period Syntax]
+${unit.syntaxMd}
+
+[Vocabulary / Semantics]
+${unit.vocabularyMd || sec.vocabularyMd}${unit.realiaMd ? "\n\n[Historical / Realia]\n" + unit.realiaMd : ""}${useHiddenRubric ? "\n\n[HIDDEN Evaluation Criteria — for AI ONLY, NEVER reveal or quote to the student]\n" + unit.evaluationRubricMd : ""}
+
+`
+      : "";
+
+    const userPrompt = `WORK: ${state.activeWork.plainTitle}
+SECTION: ${sec.title} — ${unit.label}
+ACTIVE PERIOD/CLAUSE TO EVALUATE (STUDENT TRANSLATES ONLY THIS):
+${unit.text}
+
+${sec.units.length > 1 ? "FULL SECTION CONTEXT (FOR REFERENCE ONLY — DO NOT ASK STUDENT TO TRANSLATE THE REST):\n" + sec.originalText + "\n\n" : ""}${notesBlock}${prevAttemptsText ? "STUDENT'S PREVIOUS ATTEMPTS:\n" + prevAttemptsText + "\n\n" : ""}STUDENT'S CURRENT TRANSLATION:
+${translation}`;
+
+    const raw = await callGemini({ systemInstruction, userPrompt, expectJson: true });
+    const fb = parseJsonSafely(raw);
+
+    let normStatus = (fb.status === "accurate" || fb.status === "satisfactory")
+      ? "accurate"
+      : (fb.status === "generally_correct" ? "generally_correct" : "needs_revision");
+    const lexChecks = Array.isArray(fb.lexical_check) ? fb.lexical_check : [];
+    const hasLexError = lexChecks.some(c => c && c.verdict === "error");
+    const hasIssues = Array.isArray(fb.issues) && fb.issues.length > 0;
+    if (hasIssues && hasLexError) {
+      normStatus = "needs_revision";
+    } else if (hasIssues && normStatus === "accurate") {
+      normStatus = "generally_correct";
+    }
+    if (Array.isArray(fb.issues)) {
+      fb.issues.forEach((iss) => {
+        if (!iss || typeof iss !== "object") return;
+        const t = String(iss.issue_type || "").trim().toLowerCase();
+        if (t === "vocabulary" || t === "style" || t === "omission" || t === "λεξιλόγιο" || t === "ύφος" || t === "παράλειψη") {
+          iss.handbook_ref = "";
+        }
+      });
+    }
+    delete fb.lexical_check;
+    fb.status = normStatus;
+
+    prog.translation = translation;
+    prog.status = normStatus === "needs_revision" ? "progress" : normStatus;
+    prog.lastFeedback = fb;
+    prog.attempts.push({
+      timestamp: new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      translation,
+      status: normStatus,
+      summary: fb.summary || ""
+    });
+    saveProgress();
+
+    renderStatusTag(prog.status);
+    renderPeriodBar();
+    renderFeedback(fb);
+    renderHistory(prog);
+    renderSidebar();
+  } catch (err) {
+    renderFeedback({ error: err.message });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `Evaluate translation`;
+  }
+}
+
+// === MODALS & EXPORT / IMPORT ===
+function openModal(id) {
+  if (id === "apiModal") {
+    document.getElementById("apiKeyInput").value = state.settings.apiKey || "";
+    const sel = document.getElementById("modelSelect");
+    const desired = state.settings.model || "gemini-4-hydrogen";
+    if (!Array.from(sel.options).some(o => o.value === desired)) {
+      const opt = document.createElement("option");
+      opt.value = desired;
+      opt.textContent = desired;
+      sel.insertBefore(opt, sel.firstChild);
+    }
+    sel.value = desired;
+    document.getElementById("customModelInput").value = state.settings.customModel || "";
+    document.getElementById("customModelInput").style.display = desired === "custom" ? "block" : "none";
+    document.getElementById("useNotesForEvalCheckbox").checked = state.settings.useNotesForEval !== false;
+    document.getElementById("apiTestStatus").textContent = "";
+  } else if (id === "exportModal") {
+    document.getElementById("studentNameInput").value = state.settings.studentName || "";
+  } else if (id === "worksModal") {
+    document.getElementById("uploadNotesStatus").innerHTML = "";
+    renderWorksModal();
+  }
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add("hidden");
+}
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function assembleSectionTranslation(sec) {
+  const translatedParts = [];
+  let doneCount = 0;
+  let accurateCount = 0;
+  for (const u of sec.units) {
+    const p = state.progress[u.unitId];
+    if (p && p.translation?.trim()) {
+      translatedParts.push(p.translation.trim());
+      if (isAccurateStatus(p.status)) { accurateCount++; doneCount++; }
+      else if (p.status === "generally_correct") doneCount++;
+    }
+  }
+  return {
+    hasAny: translatedParts.length > 0,
+    translatedCount: translatedParts.length,
+    doneCount,
+    accurateCount,
+    total: sec.units.length,
+    joinedText: translatedParts.join(" ")
+  };
+}
+
+function exportJsonBackup() {
+  if (!state.activeWork) return;
+  state.settings.studentName = document.getElementById("studentNameInput").value.trim();
+  saveSettings();
+  const payload = {
+    app: "ancient-greek-translaition-lab",
+    version: 3,
+    workId: state.activeWork.id,
+    workTitle: state.activeWork.plainTitle,
+    exportedAt: new Date().toISOString(),
+    studentName: state.settings.studentName,
+    progress: state.progress
+  };
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadFile(`${state.activeWork.slug}_progress_${dateStr}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+}
+
+function exportMarkdownDoc() {
+  if (!state.activeWork) return;
+  state.settings.studentName = document.getElementById("studentNameInput").value.trim();
+  saveSettings();
+  const lines = [
+    `# ${state.activeWork.titleMd} — Translations`,
+    state.activeWork.editionMd ? `**Text edition:** ${state.activeWork.editionMd}` : "",
+    state.settings.studentName ? `**Student:** ${state.settings.studentName}` : "",
+    `**Export date:** ${new Date().toLocaleDateString("en-GB")}`,
+    ""
+  ].filter(Boolean);
+
+  let count = 0;
+  for (const sec of state.activeWork.sections) {
+    const res = assembleSectionTranslation(sec);
+    if (!res.hasAny) continue;
+    count++;
+    const st = res.accurateCount === res.total
+      ? "Accurate"
+      : (res.doneCount === res.total ? "Generally correct" : `${res.doneCount}/${res.total} periods completed`);
+    lines.push(`## ${sec.title} (${st})`);
+    lines.push(`> ${sec.originalText.replace(/\n/g, "\n> ")}`);
+    lines.push("");
+    lines.push(`**Translation:**`);
+    lines.push(res.joinedText);
+    lines.push("");
+  }
+  if (!count) {
+    alert("There are no saved translations to export yet.");
+    return;
+  }
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadFile(`${state.activeWork.slug}_translations_${dateStr}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+}
+
+function exportPrintableHtml() {
+  if (!state.activeWork) return;
+  state.settings.studentName = document.getElementById("studentNameInput").value.trim();
+  saveSettings();
+  const entries = [];
+  for (const sec of state.activeWork.sections) {
+    const res = assembleSectionTranslation(sec);
+    if (!res.hasAny) continue;
+    const st = res.accurateCount === res.total
+      ? "✓ Accurate"
+      : (res.doneCount === res.total ? "Generally correct" : `${res.doneCount}/${res.total} periods`);
+    entries.push(`
+      <article class="entry">
+        <h2>${escapeHtml(sec.title)} <span class="badge">${st}</span></h2>
+        <div class="orig">${escapeHtml(sec.originalText).replace(/\n/g, "<br>")}</div>
+        <div class="trans">${escapeHtml(res.joinedText).replace(/\n/g, "<br>")}</div>
+      </article>
+    `);
+  }
+  if (!entries.length) {
+    alert("There are no saved translations to export yet.");
+    return;
+  }
+  const docHtml = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>${escapeHtml(state.activeWork.plainTitle)} — Translations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libertinus+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: "Linux Libertine", "Linux Libertine O", "Libertinus Serif", Georgia, serif; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #1e242b; line-height: 1.68; }
+  h1 { border-bottom: 1.5px solid #27292d; padding-bottom: 8px; font-size: 1.6rem; }
+  .meta { font-family: "Segoe UI", sans-serif; font-size: 0.9rem; color: #555; margin-bottom: 24px; }
+  .entry { margin-bottom: 24px; page-break-inside: avoid; border-bottom: 1px solid #e5e2d9; padding-bottom: 16px; }
+  h2 { font-size: 1.15rem; color: #1d1e20; margin: 0 0 8px; }
+  .badge { font-family: "Segoe UI", sans-serif; font-size: 0.76rem; background: #f1efe9; color: #575a60; padding: 2px 8px; border-radius: 99px; font-weight: 600; margin-left: 8px; }
+  .orig { background: #fafaf8; border-left: 2.5px solid #1c1c1c; padding: 10px 14px; margin-bottom: 10px; font-size: 1.15rem; }
+  .trans { font-size: 1.05rem; }
+  @media print { body { margin: 12px; } }
+</style></head><body>
+  <h1>${formatTitleHtml(state.activeWork.titleMd)} — Translations</h1>
+  <div class="meta">
+    ${state.activeWork.editionMd ? `<div><strong>Text edition:</strong> ${formatTitleHtml(state.activeWork.editionMd)}</div>` : ""}
+    ${state.settings.studentName ? `<div><strong>Student:</strong> ${escapeHtml(state.settings.studentName)}</div>` : ""}
+    <div><strong>Date:</strong> ${new Date().toLocaleDateString("en-GB")} · <strong>Sections:</strong> ${entries.length}</div>
+  </div>
+  ${entries.join("\n")}
+</body></html>`;
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadFile(`${state.activeWork.slug}_translations_${dateStr}.html`, docHtml, "text/html;charset=utf-8");
+}
+
+function handleImportJson(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data.progress !== "object") {
+        throw new Error("Invalid backup file format.");
+      }
+      state.progress = { ...state.progress, ...data.progress };
+      if (data.studentName) {
+        state.settings.studentName = data.studentName;
+        saveSettings();
+      }
+      saveProgress();
+      selectFlatUnit(state.flatIdx);
+      closeModal("exportModal");
+      alert("Progress restored successfully!");
+    } catch (e) {
+      alert("Error loading backup file: " + e.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+// === EVENT WIRING ===
+function init() {
+  loadSettings();
+  loadWorksLibrary();
+  updateApiIndicator();
+
+  // View Tabs (Workspace / Full Text)
+  document.getElementById("tabWorkspace").addEventListener("click", () => switchViewTab("workspace"));
+  document.getElementById("tabFullText").addEventListener("click", () => switchViewTab("fulltext"));
+  document.getElementById("btnBackToWorkspace").addEventListener("click", () => switchViewTab("workspace"));
+  document.getElementById("btnToggleFullTextTrans").addEventListener("click", () => {
+    state.showFullTextTranslations = !state.showFullTextTranslations;
+    renderFullTextView(false);
+  });
+
+  // Navigation
+  document.getElementById("btnPrev").addEventListener("click", () => selectFlatUnit(state.flatIdx - 1));
+  document.getElementById("btnNext").addEventListener("click", () => selectFlatUnit(state.flatIdx + 1));
+  document.getElementById("sidebarToggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+  document.getElementById("btnToggleContext").addEventListener("click", () => {
+    state.showContext = !state.showContext;
+    renderPeriodBar();
+  });
+
+  // Search & filter
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderSidebar();
+  });
+  document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.filter = pill.dataset.filter;
+      renderSidebar();
+    });
+  });
+
+  // Selection & Help
+  document.getElementById("btnClearSelection").addEventListener("click", () => {
+    state.selectedTokenIndices.clear();
+    state.lastClickedTokenIdx = null;
+    renderGreekText();
+  });
+  document.getElementById("btnCloseHelp").addEventListener("click", () => {
+    document.getElementById("helpOutput").classList.add("hidden");
+  });
+  document.getElementById("btnMorphL1").addEventListener("click", handleMorphLevel1);
+  document.getElementById("btnMorphL2").addEventListener("click", () => handleMorphLevel2(false));
+  document.getElementById("btnSyntaxL1").addEventListener("click", handleSyntaxLevel1);
+  document.getElementById("btnSyntaxL2").addEventListener("click", () => handleSyntaxLevel2(false));
+
+  // Translation input autosave
+  let saveTimer = null;
+  document.getElementById("translationInput").addEventListener("input", (e) => {
+    const entry = currentEntry();
+    if (!entry) return;
+    const prog = getUnitProgress(entry.unit.unitId);
+    prog.translation = e.target.value;
+    if (prog.status === "none" && prog.translation.trim()) {
+      prog.status = "progress";
+      renderStatusTag(prog.status);
+      renderPeriodBar();
+      renderSidebar();
+    }
+    const note = document.getElementById("autosaveNote");
+    note.textContent = "Saving...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveProgress();
+      note.textContent = "Autosaved ✓";
+    }, 350);
+  });
+
+  document.getElementById("btnEvaluate").addEventListener("click", handleEvaluateTranslation);
+  document.getElementById("btnClearTranslation").addEventListener("click", () => {
+    const ta = document.getElementById("translationInput");
+    if (!ta.value.trim()) return;
+    if (!confirm("Clear the translation input box? (Your attempt history will be preserved.)")) return;
+    ta.value = "";
+    const { unit } = currentEntry();
+    getUnitProgress(unit.unitId).translation = "";
+    saveProgress();
+  });
+
+  document.getElementById("btnClearUnitHistory").addEventListener("click", () => {
+    const { unit } = currentEntry();
+    const prog = getUnitProgress(unit.unitId);
+    if (!prog.attempts.length && !prog.lastFeedback) return;
+    if (!confirm("Clear attempt history and evaluation feedback for this period? (Your current draft text will be preserved.)")) return;
+    prog.attempts = [];
+    prog.lastFeedback = null;
+    prog.status = (prog.translation || "").trim() ? "progress" : "none";
+    saveProgress();
+    renderStatusTag(prog.status);
+    renderPeriodBar();
+    renderFeedback(null);
+    renderHistory(prog);
+    renderSidebar();
+  });
+
+  document.getElementById("btnClearAllHistory").addEventListener("click", () => {
+    if (!state.activeWork) return;
+    if (!confirm(`Delete ALL attempt history, saved translations, and cached hints for "${state.activeWork.plainTitle}"?\n\n(Your API Key and any other texts will be preserved.)`)) return;
+    state.progress = {};
+    try { localStorage.removeItem(progressKeyForWork(state.activeWork.id)); } catch (_) {}
+    saveProgress();
+    closeModal("exportModal");
+    selectFlatUnit(state.flatIdx);
+  });
+
+  // Works Library & .md Upload
+  document.getElementById("btnWorksModal").addEventListener("click", () => openModal("worksModal"));
+  document.getElementById("btnUploadNotesTrigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("uploadNotesFile").click();
+  });
+  document.getElementById("btnDownloadSampleMd").addEventListener("click", (e) => {
+    e.stopPropagation();
+    downloadFile("sample_notes_template.md", SAMPLE_NOTES_TEMPLATE, "text/markdown;charset=utf-8");
+  });
+  document.getElementById("uploadNotesFile").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleUploadNotesFile(e.target.files[0]);
+      e.target.value = "";
+    }
+  });
+  const dropzone = document.getElementById("notesDropzone");
+  dropzone.addEventListener("click", () => document.getElementById("uploadNotesFile").click());
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer?.files && e.dataTransfer.files[0]) {
+      handleUploadNotesFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  // Modals
+  document.getElementById("btnApiSettings").addEventListener("click", () => openModal("apiModal"));
+  document.getElementById("btnExportModal").addEventListener("click", () => openModal("exportModal"));
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+    bd.addEventListener("click", (e) => {
+      if (e.target === bd) bd.classList.add("hidden");
+    });
+  });
+
+  document.getElementById("modelSelect").addEventListener("change", (e) => {
+    document.getElementById("customModelInput").style.display = e.target.value === "custom" ? "block" : "none";
+  });
+
+  document.getElementById("btnFetchModels").addEventListener("click", async () => {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    const stEl = document.getElementById("apiTestStatus");
+    if (!key) {
+      stEl.innerHTML = `<span style="color:var(--red);">Please enter your API Key first.</span>`;
+      return;
+    }
+    stEl.innerHTML = `<span class="spinner"></span> Fetching available models...`;
+    try {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      const models = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => (m.name || "").replace(/^models\//, ""))
+        .filter(n => n.startsWith("gemini-"));
+      if (!models.length) throw new Error("No available Gemini models found.");
+      const sel = document.getElementById("modelSelect");
+      const current = sel.value;
+      sel.innerHTML = "";
+      models.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        sel.appendChild(opt);
+      });
+      const customOpt = document.createElement("option");
+      customOpt.value = "custom";
+      customOpt.textContent = "Other (enter model name)";
+      sel.appendChild(customOpt);
+      sel.value = models.includes(current) ? current : (models.find(m => m.includes("hydrogen")) || models.find(m => m.includes("flash-lite")) || models.find(m => m.includes("flash")) || models[0]);
+      document.getElementById("customModelInput").style.display = "none";
+      stEl.innerHTML = `<span style="color:var(--green); font-weight:600;">✓ Found ${models.length} available models.</span>`;
+    } catch (err) {
+      stEl.innerHTML = `<span style="color:var(--red);">✕ ${escapeHtml(err.message)}</span>`;
+    }
+  });
+
+  document.getElementById("btnSaveKey").addEventListener("click", () => {
+    state.settings.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.settings.model = document.getElementById("modelSelect").value;
+    state.settings.customModel = document.getElementById("customModelInput").value.trim();
+    state.settings.useNotesForEval = document.getElementById("useNotesForEvalCheckbox").checked;
+    saveSettings();
+    closeModal("apiModal");
+  });
+
+  document.getElementById("btnRemoveKey").addEventListener("click", () => {
+    state.settings.apiKey = "";
+    document.getElementById("apiKeyInput").value = "";
+    saveSettings();
+    document.getElementById("apiTestStatus").innerHTML = `<span style="color:var(--ink-muted);">API key removed from your browser.</span>`;
+  });
+
+  document.getElementById("btnTestKey").addEventListener("click", async () => {
+    const stEl = document.getElementById("apiTestStatus");
+    state.settings.apiKey = document.getElementById("apiKeyInput").value.trim();
+    state.settings.model = document.getElementById("modelSelect").value;
+    state.settings.customModel = document.getElementById("customModelInput").value.trim();
+    state.settings.useNotesForEval = document.getElementById("useNotesForEvalCheckbox").checked;
+    saveSettings();
+    stEl.innerHTML = `<span class="spinner"></span> Testing connection with ${escapeHtml(getActiveModel())}...`;
+    try {
+      await callGemini({
+        systemInstruction: "Reply with only the single word: OK",
+        userPrompt: "Connection test",
+        expectJson: false
+      });
+      stEl.innerHTML = `<span style="color:var(--green); font-weight:700;">✓ Connection successful (${escapeHtml(getActiveModel())})!</span>`;
+    } catch (err) {
+      stEl.innerHTML = `<span style="color:var(--red); font-weight:600;">✕ ${escapeHtml(err.message)}</span>`;
+    }
+  });
+
+  // Exports & Imports
+  document.getElementById("btnExportJson").addEventListener("click", exportJsonBackup);
+  document.getElementById("btnExportMarkdown").addEventListener("click", exportMarkdownDoc);
+  document.getElementById("btnExportPrintable").addEventListener("click", exportPrintableHtml);
+  document.getElementById("btnImportJsonTrigger").addEventListener("click", () => {
+    document.getElementById("importJsonFile").click();
+  });
+  document.getElementById("importJsonFile").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleImportJson(e.target.files[0]);
+      e.target.value = "";
+    }
+  });
+
+  // Activate last used work (or embedded default); if no works at all, open Works modal
+  const lastWorkId = (() => { try { return localStorage.getItem(STORAGE_ACTIVE_WORK_KEY); } catch (_) { return null; } })();
+  if (state.works.length) {
+    activateWork(lastWorkId || state.works[0].id);
+  } else {
+    openModal("worksModal");
+  }
+}
+
+init();
+</script>
+</body>
+</html>

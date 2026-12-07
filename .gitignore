@@ -1,0 +1,14 @@
+# Local private teaching files (kept out of public GitHub / Zenodo release)
+notes/lysias_12_notes.md
+notes/lysias_12_notes_v1_backup.md
+greek_translation_studio.html
+studio_template_el.html
+api_key_guide.mp4
+*.mp4
+
+# Build / test / OS artifacts
+_test_studio.js
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
