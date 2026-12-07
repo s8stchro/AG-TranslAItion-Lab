@@ -1,27 +1,44 @@
 cff-version: 1.2.0
 title: "Ancient Greek TranslAItion Lab"
-message: "If you use this software or pedagogical framework in your teaching or research, please cite it using the metadata below."
+message: >-
+  If you use this software or pedagogical framework in your teaching or
+  research, please cite it using the metadata below. Version 2.0 was
+  developed by the author with AI coding assistance from Google Gemini 4
+  Neon and Anthropic Claude Opus 5.5 (see the AI assistance note in
+  README.md); the AI systems are credited as tools, not as authors.
 type: software
-version: "1.0.0"
-doi: "10.5281/zenodo.24939330"
-date-released: "2026-12-07"
-license: MIT
+version: "2.0.0"
+# Concept DOI: resolves to the latest version and covers all releases
+doi: "10.5281/zenodo.24939329"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24939329"
+    description: "Concept DOI (all versions, resolves to the latest)"
+  - type: doi
+    value: "10.5281/zenodo.24939330"
+    description: "Version 1.0.0"
+date-released: "2026-12-08"
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/s8stchro/AG-TranslAItion-Lab"
 url: "https://s8stchro.github.io/AG-TranslAItion-Lab/"
 abstract: >-
   A zero-backend, single-file interactive web application for university
-  Ancient Greek translation seminars. Combines instructor-authored
-  philological notes (Morphology, Syntax, LSJ/Logeion vocabulary, historical
-  realia, and Perseus-linked H. W. Smyth grammar references) with two-level
-  Socratic scaffolding, dependency-only syntax hints, and a three-tier
-  LLM translation evaluator featuring an internal word-by-word lexical audit
-  powered by the user's own Google AI Studio (Gemini) API key.
+  Ancient Greek translation seminars on prose and verse texts. Combines
+  instructor-authored philological notes (Morphology, Syntax, LSJ/Logeion
+  vocabulary, historical realia, and Perseus-linked H. W. Smyth grammar
+  references) with two-level Socratic scaffolding, dependency-only syntax
+  hints, and a three-tier LLM translation evaluator featuring an internal
+  word-by-word lexical audit, powered by the user's own Google AI Studio
+  (Gemini) API key. The translation unit (prose period or group of verses)
+  is defined by the instructor's notes. Version 2.0 was realized with AI
+  coding assistance from Google Gemini 4 Neon and Anthropic Claude Opus 5.5.
 authors:
   - family-names: "Chronopoulos"
     given-names: "Stylianos"
     affiliation: "University of Ioannina"
     orcid: "https://orcid.org/0009-0001-9153-3966"
-  - name: "Google Gemini 4 Neon"
 keywords:
   - "Ancient Greek"
   - "Classics pedagogy"
@@ -30,3 +47,4 @@ keywords:
   - "LLM-assisted translation"
   - "H. W. Smyth"
   - "single-file web application"
+  - "AI-assisted software development"

@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -21,6 +22,42 @@ SMYTH_SYNTAX_INDEX = """H. W. Smyth, A Greek Grammar for Colleges — Syntax (Pe
 - Participle: general §2039 · attributive §2049 · circumstantial §2054 · future participle of purpose §2065 · genitive absolute §2070 · ὡς + participle (alleged/subjective cause) §2086 · supplementary participle §§2088–2090 (with verbs of knowing/showing §2106).
 - Subordinate Clauses & Indirect Discourse: prolepsis §2182 · purpose clauses §2193 · clauses of fearing §2221 · causal clauses §2240 · result clauses §2249 · conditional sentences general §2280 · contrary-to-fact conditions §2302 · temporal clauses §2383 · relative clauses §2488 · attraction of relative §2522 · declarative ὅτι/ὡς clauses §2577 · indirect discourse §2589 · optative of indirect discourse §2619 · indirect questions §2663.
 - Negatives, Particles & Figures: negatives οὐ/μή §2688 · particles/conjunctions §2771 · anacoluthon §3004 · litotes §3032 · zeugma §3048."""
+
+
+# Must stay in sync with NOTE_HEADING_RULES / stripHiddenRubrics() in studio_template.html
+RUBRIC_NEEDLES = ("evaluat", "rubric", "criteria", "grading", "κριτήρι", "αξιολόγησ")
+EARLIER_FIELD_NEEDLES = (
+    "original", "greek text", "πρωτότυπ", "κείμεν",
+    "morpholog", "μορφολογ",
+    "syntax", "syntact", "σύνταξ", "συντακτ",
+    "vocab", "lexic", "semantic", "λεξιλόγ", "σημασιολογ",
+    "paradigm", "inflect", "παραδείγμ", "κλίση",
+    "realia", "historic", "cultur", "commentary", "πραγματολογ", "ιστορικ",
+)
+
+
+def is_rubric_heading(heading: str) -> bool:
+    h = heading.strip().lower()
+    if any(n in h for n in EARLIER_FIELD_NEEDLES):
+        return False
+    return any(n in h for n in RUBRIC_NEEDLES)
+
+
+def strip_hidden_rubrics(md_text: str) -> str:
+    """Drop every hidden Evaluation Criteria block (answer-free student package)."""
+    out, skip_level = [], 0
+    for line in md_text.splitlines():
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            level = len(m.group(1))
+            if skip_level and level <= skip_level:
+                skip_level = 0
+            if not skip_level and level >= 3 and is_rubric_heading(m.group(2)):
+                skip_level = level
+                continue
+        if not skip_level:
+            out.append(line)
+    return "\n".join(out)
 
 
 def safe_json_for_script(obj) -> str:
@@ -50,6 +87,11 @@ def main():
     )
     parser.add_argument("-o", "--out", help="Output .html file path.")
     parser.add_argument(
+        "--no-answers",
+        action="store_true",
+        help="Leave out the hidden Evaluation Criteria (reference translations) so they cannot be read from the page source.",
+    )
+    parser.add_argument(
         "--empty",
         action="store_true",
         help="Build only the blank lab shell with no preloaded text.",
@@ -64,6 +106,8 @@ def main():
     if args.notes_md:
         src = Path(args.notes_md)
         md_text = src.read_text(encoding="utf-8")
+        if args.no_answers:
+            md_text = strip_hidden_rubrics(md_text)
         out_p = Path(args.out) if args.out else (BASE / f"{src.stem}_translaition_lab.html")
         build_html(md_text, out_p)
         return
