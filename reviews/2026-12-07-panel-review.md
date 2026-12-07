@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-07 · **Commit reviewed:** `2ef3904`
 **Panel:** (1) Ancient Greek tutor, (2) digital humanities specialist, (3) software developer.
+**Follow-up:** most findings were addressed in v2.0.0 (released 2026-12-08, DOI [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230)). See [Status after v2.0.0](#status-after-v200) at the end.
 **Method:** We read the whole codebase (`studio_template.html`, the build and verify scripts, README, CITATION.cff, and the sample notes) and ran `verify_studio.py`, which passes. We then probed the parser, tokenizer and matcher in Node and confirmed key findings in the browser against a lab built from `notes/sample_notes_template.md`. We did **not** call the Gemini API, so the review covers the evaluator's prompts and logic but not its live outputs.
 
 ---
@@ -120,3 +121,74 @@ The pedagogical concept is good, and its best feature is original: **Level 1 syn
 - Report agreement with the tutors, false-accept and false-reject rates, and stability across 5 runs, for notes on vs. off and across model versions.
 - Move the AI "author" to acknowledgements; put a dual-license list in CITATION.cff.
 - Explore pre-filling morphology and dependency heads from treebanks, plus CTS URNs.
+
+---
+
+## Status after v2.0.0
+
+**Release:** v2.0.0, 2026-12-08 · [PR #1](https://github.com/s8stchro/AG-TranslAItion-Lab/pull/1) · Zenodo [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230) (concept DOI [10.5281/zenodo.24939329](https://doi.org/10.5281/zenodo.24939329)).
+**Verification:** `verify_studio.py` extended with tests for each code fix below and passing; fixes checked in the browser; one real Level 1 hint and one real evaluation run successfully against the Gemini API by the author.
+
+Legend: **Fixed** · **Partly** (some of it done, rest open) · **Documented** (behaviour unchanged, now stated plainly) · **Open** · **Not pursued** (author's decision).
+
+### Six main issues
+
+| Issue | Status | What was done |
+|---|---|---|
+| Hidden reference translations readable in student files | **Fixed** | New "Export HTML (no answers)" and `build_studio.py --no-answers` leave the criteria out; README explains that anything embedded can be read via View Source. |
+| Some Unicode input breaks the clickable text | **Fixed** | Text normalized to NFC; tokenizer uses Unicode Greek and combining-mark classes; ΐ, lunate sigma, elision marks handled. |
+| Multi-word morphology entries not reachable by clicking | **Fixed** | Every word of a phrase entry now opens it; a selected phrase shows the entry once. |
+| Backup import can corrupt another text's progress | **Fixed** | Restore only into the text the backup was made from (offers to switch); invalid fields and unknown periods dropped; asks before overwriting. |
+| Status tier not tied to the evaluator's own audit | **Fixed** | Tier is now the stricter of the model's status and its word-by-word audit. |
+| A/B "empirical finding" without data; condition not recorded | **Fixed** | Comparative claims removed from the README (toggle kept, described neutrally); each attempt now records model, prompt version, notes setting and the audit in the JSON backup. |
+
+### 1. Ancient Greek tutor
+
+| # | Concern | Status | Notes |
+|---|---|---|---|
+| 1 | Answers in the file | **Fixed** | See main issue 1. |
+| 2 | Philological slips in the sample notes | **Not pursued** | Author's decision: sample-specific errors left out of scope. |
+| 3 | "Generally correct" counts as done; exports hide attempts and help use | **Partly** | Attempts and help use are recorded (JSON backup); exports and the "completed" rule are unchanged. |
+| 4 | No escalation for stuck students | **Open** | |
+| 5 | English-only feedback; Smyth as the only grammar | **Open** | |
+| 6 | Drama and verse lose lineation | **Fixed** | Units are defined by the tutor's notes; two or three verses can form one unit; lineation, line numbers, verse labels and verse-aware prompts in all views. |
+| 7 | Level 2 without friction | **Open** | |
+
+### 2. Digital humanities specialist
+
+| # | Concern | Status | Notes |
+|---|---|---|---|
+| 1 | Unsupported empirical claims | **Fixed** | Claims removed (including the segmentation and model-upgrade claims). |
+| 2 | Research instrumentation missing | **Fixed** | Model, prompt version, notes setting, hidden-criteria use and audit stored per attempt. |
+| 3 | Reproducibility and model churn | **Partly** | Prompt version recorded; model names still hard-coded. |
+| 4 | AI listed as author; single license in CFF | **Fixed** | Sole human author; Gemini 4 Neon and Claude Opus 5.5 credited as tools in CITATION.cff, `.zenodo.json` and README; dual license listed; concept DOI used. |
+| 5 | Data model and interoperability (schema, CTS URNs, treebanks, TEI) | **Partly** | Heading classification unified in one place; formal schema, CTS URNs, treebank checks and TEI export open. |
+| 6 | Inaccurate privacy claims; Google Fonts | **Fixed** | README privacy section and in-app notice say translations go to Google; Google Fonts removed (Linux Libertine from local fonts). |
+| 7 | Storage fragility | **Documented** | README advises regular JSON backups. |
+| 8 | Accessibility | **Partly** | Keyboard-selectable words, `lang="grc"`, dialog semantics, Esc, focus return; status still distinguished by grey shades. |
+| 9 | Perseus link longevity | **Open** | |
+
+### 3. Developer
+
+| # | Finding | Status | Notes |
+|---|---|---|---|
+| 1 | Hidden rubric shipped in plain text | **Fixed** | Answer-free export option; documented. |
+| 2 | NFD Greek split into fragments | **Fixed** | |
+| 3 | Missing characters (ΐ, ϲ, ʼ) | **Fixed** | |
+| 4 | Multi-word morphology entries | **Fixed** | |
+| 5 | Backup import ignores `workId` | **Fixed** | |
+| 6 | Title-based IDs collide; positional progress keys | **Fixed** | Same-title upload asks first; periods whose Greek text changed are flagged. |
+| 7 | Tier only partly derived from audit | **Fixed** | |
+| 8 | Malformed model JSON breaks a period | **Fixed** | Replies (and stored or imported feedback) sanitized before use; Gemini response schema not adopted. |
+| 9 | API key in URL; readable `localStorage` | **Partly** | Key sent in a header; shared-origin storage risk documented in README. |
+| 10 | Prompt injection via student text | **Fixed** | Student text fenced and declared as data; statuses documented as self-study feedback, not grading evidence. |
+| 11 | Bare `§17a` linked to Smyth | **Fixed** | |
+| 12 | Orphan progress on delete; stale UI | **Fixed** | Delete removes progress; new "Remove all texts" empties the app. |
+| 13 | Lysias-specific leftovers | **Fixed** | Code removed; old storage keys purged on startup; banned-terms list moved to an untracked local file; `.gitignore` made generic. |
+| 14 | Thin tests; no CI | **Partly** | Tests added for all code fixes; no CI workflow yet. |
+| 15 | Print template inside a JS string | **Open** | |
+| 16 | Inaccurate privacy wording | **Fixed** | |
+
+### Also changed during the release
+- `.zenodo.json` added: Zenodo's GitHub integration could not read the extended CITATION.cff ("Citation metadata load failed"); `.zenodo.json` now supplies the Zenodo metadata.
+- "Remove all texts" added to empty the app in one step (API key kept).
