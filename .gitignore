@@ -1,9 +1,12 @@
-# Local private teaching files (kept out of public GitHub / Zenodo release)
-notes/lysias_12_notes.md
-notes/lysias_12_notes_v1_backup.md
-greek_translation_studio.html
-studio_template_el.html
-api_key_guide.mp4
+# Private teaching material (kept out of the public GitHub / Zenodo release):
+# every notes file except the public sample, local student builds, local drafts and media
+notes/*
+!notes/sample_notes_template.md
+*_translaition_lab.html
+*_translaition_lab_student.html
+*.local.*
+*_el.html
+greek_*.html
 *.mp4
 
 # Build / test / OS artifacts

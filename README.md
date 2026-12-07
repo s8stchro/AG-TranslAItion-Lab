@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-1c1c1c.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/Docs_License-CC_BY_4.0-525250.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24939330.svg)](https://doi.org/10.5281/zenodo.24939330)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24939329.svg)](https://doi.org/10.5281/zenodo.24939329)
 
 A standalone, zero-backend, single-file web application for university **Ancient Greek translation seminars**. It requires **no server, no database, and no software installation**—everything runs locally in any modern browser.
 
@@ -23,15 +23,15 @@ A standalone, zero-backend, single-file web application for university **Ancient
    - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise Socratic hint.
    - **Needs revision (`needs_revision`)**: substantive error of syntax, morphology, mood/tense, core meaning, or omission.
    - Before choosing a tier, the evaluator performs an **internal, hidden word-by-word audit (`lexical_check`)** inside the same single API call (zero extra latency or cost), checking every semantically loaded word and conjunction while respecting natural target-language case adaptations and paraphrases.
-4. **One-click packaging for classes:** Instructors load any `.md` notes file in the browser and click **Export HTML** to download a clean, self-contained `<work>_translaition_lab.html` file containing *only* that text (no API key or personal history), ready to distribute via LMS/e-class or email.
-5. **Privacy-first architecture:** Students supply their own free-tier **Google AI Studio (Gemini) API key** (default model: **`gemini-4-hydrogen`**, Free Tier). The key and all student drafts stay exclusively in the user's own browser (`localStorage`).
+4. **One-click packaging for classes:** Instructors load any `.md` notes file in the browser and click **Export HTML** to download a clean, self-contained `<work>_translaition_lab.html` file containing *only* that text (no API key or personal history), ready to distribute via LMS/e-class or email. **Export HTML (no answers)** produces a `<work>_translaition_lab_student.html` without the hidden evaluation criteria (see [Hidden criteria are not secret](#hidden-criteria-are-not-secret)).
+5. **No backend, bring-your-own key:** Students supply their own free-tier **Google AI Studio (Gemini) API key** (default model: **`gemini-4-hydrogen`**, Free Tier). There is no app server: the key, drafts, attempt history and progress are stored only in the user's own browser (`localStorage`). **However, whenever a student requests a Level 1 hint or an evaluation, the Greek period, the instructor's notes for it, and the student's translation are sent to Google's Gemini API** (see [Privacy & data protection](#privacy--data-protection)).
 
 ---
 
 ## Table of Contents
 1. [Part A — Instructor Guide: What Files to Prepare & How](#part-a--instructor-guide-what-files-to-prepare--how)
    - [1. Recommended Source Material to Gather First](#1-recommended-source-material-to-gather-first)
-   - [2. Empirical Finding: Why Two Distinct Indicative Translations Improve AI Feedback](#2-empirical-finding-why-two-distinct-indicative-translations-improve-ai-feedback)
+   - [2. Evaluation Settings (A/B Toggle)](#2-evaluation-settings-ab-toggle)
    - [3. Exact Markdown (`.md`) Structure](#3-exact-markdown-md-structure)
    - [4. Authoring Best Practices & LLM-Assisted Preparation](#4-authoring-best-practices--llm-assisted-preparation)
    - [5. Testing & Packaging a Standalone Student File](#5-testing--packaging-a-standalone-student-file)
@@ -53,27 +53,22 @@ Before drafting your `.md` notes file for a text, gather the following **four pr
 | Ingredient | Why It Matters | Where to Source It |
 |---|---|---|
 | **1. Clean polytonic Greek text + edition citation** | Ensures exact word-token matching when students click words in the reader and displays proper scholarly attribution (`> Edition: ...`) across the UI and exports. | Critical edition used in your course, or public-domain / open texts (e.g., Perseus / First1KGreek / Open Greek and Latin). |
-| **2. Two distinct reference translations** *(kept hidden from students)* | Calibrates the AI evaluator so it accepts natural, idiomatic translations without punishing valid syntactic transformations (see [Empirical Finding](#2-empirical-finding-why-two-distinct-indicative-translations-improve-ai-feedback) below). | Two published translations representing different styles (e.g., one closer to Greek syntax + one freer/idiomatic), or two instructor-authored renderings. |
+| **2. Two distinct reference translations** *(kept hidden from students)* | Give the AI evaluator examples of acceptable renderings, explicitly marked as *indicative, not the only correct translations* (see [Evaluation Settings](#2-evaluation-settings-ab-toggle) below). | Two published translations representing different styles (e.g., one closer to Greek syntax + one freer/idiomatic), or two instructor-authored renderings. |
 | **3. Core grammatical & lexical notes (Smyth § + LSJ)** | Powers instant offline **Level 2** analysis, supplies verified Perseus `Smyth §` links so the AI never guesses paragraph numbers, and resolves context-dependent vocabulary traps (e.g., legal/forensic terms, false friends). | Instructor lecture notes, H. W. Smyth ([Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0007)), and LSJ ([Logeion](https://logeion.uchicago.edu/)). |
-| **4. Period segmentation plan** | Breaking long Greek paragraphs into 1–3 period/clause units keeps students focused on manageable syntactic spans and dramatically improves AI evaluation accuracy. | Split at major punctuation (`.`, `;`, or high stops `·` where a self-contained clause ends). |
+| **4. Segmentation plan (prose periods or verse units)** | The unit students translate is always the one *you* define with a `###` heading in the notes. Breaking long Greek paragraphs into 1–3 period/clause units keeps students focused on manageable syntactic spans. In verse, group the two or three lines that form a close syntactic unity into one unit, so they are read and translated together. | Prose: split at major punctuation (`.`, `;`, or high stops `·` where a self-contained clause ends). Verse: split where a sense unit ends, never mid-construction. |
 
 ---
 
-### 2. Empirical Finding: Why Two Distinct Indicative Translations Improve AI Feedback
+### 2. Evaluation Settings (A/B Toggle)
 
-During classroom-oriented A/B testing on Attic forensic prose (comparing **zero notes**, **philological notes without hidden criteria**, and **full philological notes + hidden criteria containing two distinct indicative translations**), we observed a clear, reproducible pattern:
+Under **API Key → Use philological notes in evaluation (A/B testing)** (enabled by default) you choose what the AI evaluator receives with each student translation:
 
-1. **Why one literal grammar breakdown alone is not enough (especially on lightweight Free Tier models):**
-   When an LLM receives *only* grammatical parsing (e.g., *1st pl. imperfect active + prepositional phrase of source*) or *no notes at all*, lightweight models frequently lapse into **mechanical literalism**. For example, when a student naturally recasts an Ancient Greek construction into idiomatic target-language syntax—such as changing voice or grammatical subject while preserving 100% of the meaning (e.g., Greek *"we did not obtain pity from them"* → *"they showed us no pity"*)—a model without calibration often rejects the translation unfairly as a person/voice error or flags the prepositional phrase as "omitted".
-2. **Why *two* distinct indicative translations work much better than *one*:**
-   - A **single** reference translation can anchor the model too tightly to one phrasing.
-   - **Two stylistically distinct indicative translations** (for instance, **Reference 1** staying closer to the Greek syntax and **Reference 2** adopting natural idiomatic phrasing), explicitly marked as *indicative semantic guides, not the only correct renderings*, teach the model the **acceptable semantic range** of the sentence. As a result, false rejections of valid free renderings drop sharply.
-3. **Why pairing hidden criteria with the internal `lexical_check` is essential:**
-   - Earlier experiments without an internal lexical audit showed the opposite failure mode (*checklist tunnel vision*): the model checked only the 2–3 pitfalls listed in the rubric and missed subtle lexical or conjunction errors elsewhere in the clause (such as translating a verb of urging/encouraging as "ordered", or a coordinating "and" as adversative "but").
-   - Combining **dual indicative translations + Required/Pitfalls/Acceptable** *with* our hidden pre-judgment **`lexical_check`** gives the best of both worlds: high tolerance for natural idiomatic syntax alongside high sensitivity to real lexical, conjunction, and aspect errors.
-4. **Model choice & built-in A/B toggle:**
-   - Upgrading from older lightweight models (`gemini-3.5-flash-lite`) to **`gemini-4-hydrogen`** (still available on the Google AI Studio Free Tier) yields a major leap in syntactic understanding, aspect awareness (e.g., imperfect vs. aorist), and concise Socratic phrasing—even in zero-notes mode.
-   - The app includes a toggle under **API Key → Use philological notes in evaluation (A/B testing)** (enabled by default) so instructors and researchers can directly compare full-notes vs. zero-notes evaluation on their own texts.
+| Setting | What the evaluator receives |
+|---|---|
+| **On** (default) | The Greek period (plus the rest of the section as context), the period's **Morphology**, **Syntax**, **Vocabulary** and **Historical / Realia** notes, the hidden **Evaluation Criteria** (reference translations, Required / Pitfalls / Acceptable) when the notes file contains them, the student's last attempts and the current translation. |
+| **Off** | The same, but without any of the philological notes or evaluation criteria. |
+
+Level 1 hints and Level 2 analysis always use the notes, whatever the setting. Every evaluated attempt records the setting used, the model, the prompt version and the evaluator's internal word-by-word audit in the JSON backup (**Save / Export → Progress Backup**), so instructors and researchers can compare the two settings on their own texts.
 
 ---
 
@@ -115,6 +110,33 @@ Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (o
 * **Acceptable**: valid idiomatic recastings or equivalent renderings.
 ```
 
+#### Verse texts (epic, drama, lyric)
+
+The tutor's notes define the unit here too. Name the section and each unit by its line numbers, and write **one verse per line** under `Original Text`:
+
+```markdown
+## Lines 1–5                (also: Στίχοι 1–5, Verses 1–5, vv. 1–5, ll. 1–5)
+
+### Lines 1–2               (two verses forming one syntactic unity: translated together)
+
+#### Original Text
+ἄνδρα μοι ἔννεπε, μοῦσα, πολύτροπον, ὃς μάλα πολλὰ
+πλάγχθη, ἐπεὶ Τροίης ἱερὸν πτολίεθρον ἔπερσε·
+
+### Lines 3–5               (three verses forming one unit)
+
+#### Original Text
+πολλῶν δ’ ἀνθρώπων ἴδεν ἄστεα καὶ νόον ἔγνω,
+πολλὰ δ’ ὅ γ’ ἐν πόντῳ πάθεν ἄλγεα ὃν κατὰ θυμόν,
+ἀρνύμενος ἥν τε ψυχὴν καὶ νόστον ἑταίρων.
+```
+
+What the app then does:
+- **Lineation and line numbers** are kept in the workspace, the section-context strip, the Full Text view (every 5th line numbered) and the exports. Line numbers are shown only when the number of lines matches the range in the heading.
+- **Navigation** uses your references (`ll. 1–2`, `ll. 3–5`) instead of "Period 1, 2".
+- **Hints and evaluation** tell the model that the verses form *one* unit to be translated together, that line breaks are verse ends rather than sentence ends, and that the translation need not keep the line division.
+- If a unit heading has no line numbers (e.g. `### Unit 1`) inside a `## Lines 10–14` section, the app numbers the units itself by counting lines from line 10.
+
 > **Bilingual heading compatibility:** Instructors teaching in Greek (or reusing existing Greek-language notes) can equally use `> Έκδοση:`, `#### Πρωτότυπο`, `#### Μορφολογία`, `#### Σύνταξη`, `#### Λεξιλόγιο (LSJ)`, `#### Παραδείγματα κλίσης`, `#### Πραγματολογικά`, `#### Διαδικαστική ένδειξη`, and `#### Κριτήρια αξιολόγησης (κρυφό — μόνο για το AI)`.
 
 ---
@@ -137,12 +159,22 @@ Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (o
 4. Test a few periods:
    - Click words (or **Shift + click** a phrase) and check **Level 2 · Full Analysis** (Morphology, Syntax, LSJ, Smyth links).
    - Enter your Gemini API key under **API Key** and test **Level 1 · Hint** and **Evaluate translation** with both a flawed draft and a strong idiomatic draft.
-5. Click **Texts → Export HTML** next to your text to download a clean `<work>_translaition_lab.html` file (embedding *only* your text, never your API key or personal progress) ready for LMS/e-class or email distribution.
+5. Click **Texts → Export HTML** next to your text to download a clean `<work>_translaition_lab.html` file (embedding *only* your text, never your API key or personal progress) ready for LMS/e-class or email distribution, or **Export HTML (no answers)** for a student copy without the hidden evaluation criteria.
+
+#### Hidden criteria are not secret
+Everything embedded in an HTML file can be read by anyone who opens *View Source*, including the `Evaluation Criteria (Hidden — for AI only)` blocks with your reference translations. "Hidden" means hidden from the interface, not secret. Choose per class:
+- **Export HTML**: the evaluator receives your reference translations and Pitfalls, but determined students can read them too.
+- **Export HTML (no answers)** / `build_studio.py --no-answers`: references are not shipped; the evaluation relies on Morphology, Syntax, Vocabulary and Realia notes only (the hidden criteria are simply absent).
+
+Real secrecy is only possible with a server-side evaluator, which this zero-backend design intentionally avoids. Because the student's text is also sent to the model as-is, evaluation statuses are **self-study feedback, not grading evidence**.
 
 #### Option 2 — Command-Line Packaging (Optional, for Reproducible Workflows)
 ```bash
 # Package any .md notes file into a standalone student HTML
 python build_studio.py path/to/my_text_notes.md -o my_text_translaition_lab.html
+
+# Same, but without the hidden Evaluation Criteria (reference translations)
+python build_studio.py path/to/my_text_notes.md --no-answers -o my_text_translaition_lab_student.html
 
 # Rebuild index.html and the blank lab shell from studio_template.html
 python build_studio.py
@@ -168,7 +200,7 @@ If your local `.md` notes incorporate excerpts from **copyrighted modern transla
    - Click **API Key** in the top-right corner.
    - Visit [aistudio.google.com/apikey](https://aistudio.google.com/apikey), sign in with a Google account, click **Create API key**, and copy the key (`AIzaSy...`).
    - Paste it into **Gemini API Key** (the default model **`gemini-4-hydrogen`** runs on the Free Tier), click **Test connection**, and then **Save**.
-   - *Privacy:* Your API key stays **only in your own browser** (`localStorage`). On a shared/lab computer, click **Remove key** when finished.
+   - *Privacy:* Your API key is stored **only in your own browser** (`localStorage`) and is sent only to Google. On a shared/lab computer, click **Remove key** when finished. Your translations are sent to Google for evaluation (see [Privacy & data protection](#privacy--data-protection)).
 3. **Read & request targeted help:**
    - Work one period at a time (use **Section context** or the **Full Text** tab anytime to see the wider paragraph).
    - **Click** a word (or **Shift + click** a phrase) and try **Level 1 · Hint** first; use **Level 2 · Full Analysis** whenever you want the complete verified grammar and LSJ notes.
@@ -177,6 +209,22 @@ If your local `.md` notes incorporate excerpts from **copyrighted modern transla
    - Revise using the Socratic hints until the period reaches **Generally correct** or **✓ Accurate**.
 5. **Save & submit your work:**
    - Click **Save / Export** to download a **printable HTML document** (for PDF/Word submission), a **Markdown (`.md`)** file, or a **JSON backup** (to transfer progress between computers). Individual periods are automatically reassembled into continuous paragraphs on export.
+   - **Empty the app:** **Texts → Remove all texts** deletes every uploaded text and all saved translations, attempt history and hints from the browser in one step (the API key is kept; use **API Key → Remove key** for that). A text built into an exported HTML file is part of that file and stays; open the blank lab ([`ag_translaition_lab_empty.html`](ag_translaition_lab_empty.html) or the live app) for an app without any text.
+   - Make a **JSON backup regularly**: clearing your browser data deletes all saved work, and some browsers (e.g. Safari) may delete site storage after a period of inactivity. A backup can only be restored into the text it was made from.
+
+---
+
+## Privacy & data protection
+
+| Data | Where it goes |
+|---|---|
+| API key | Your browser's `localStorage`; sent only to Google (`generativelanguage.googleapis.com`) in a request header. Other pages served from the same origin (e.g. other `*.github.io` project pages of the same account, or other local HTML files in some browsers) can technically read `localStorage`: use **Remove key** on shared computers. |
+| Drafts, attempts, progress | Your browser's `localStorage` only (and any files you export). |
+| Greek period, instructor notes, your translation (Level 1 hints & evaluation) | Sent to Google's Gemini API. On Google's **unpaid (free) tier**, Google's terms allow submitted content to be used to improve its products, including human review; check the current [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms) for your region before classroom use. Do not type personal data into the translation box. |
+| Student name (exports) | Only written into files you export; never sent to Google. |
+| Fonts | No web fonts are loaded. The whole interface and all exports use **Linux Libertine** from your own computer (free, with full polytonic Greek: install it from [SourceForge](https://sourceforge.net/projects/linuxlibertine/) or your Linux distribution). Without it, the page falls back to Libertinus Serif, Gentium Plus or Palatino Linotype, then the browser's default serif font. |
+
+Level 2 analysis, the Full Text view and all exports work without any network request to Google Gemini.
 
 ---
 
@@ -203,7 +251,12 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)), & Google Gemini 4 Neon (2026). *Ancient Greek TranslAItion Lab* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939330
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
+
+The DOI above is Zenodo's **concept DOI**: it covers all releases and always resolves to the latest version. To cite a specific release, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.24939329) (e.g. v1.0.0: [10.5281/zenodo.24939330](https://doi.org/10.5281/zenodo.24939330)).
+
+### AI assistance
+Version 2.0 of the Ancient Greek TranslAItion Lab was realized by the author with AI coding assistance from **Google Gemini 4 Neon** and **Anthropic Claude Opus 5.5**. The author designed the pedagogical framework, directed and reviewed the work, and is responsible for the result. In line with common authorship policies (e.g. COPE), the AI systems are credited here as tools rather than listed as authors.
 
 ### License
 - **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
