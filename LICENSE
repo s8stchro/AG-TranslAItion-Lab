@@ -9,13 +9,16 @@ This repository uses two complementary open licenses:
    and ag_translaition_lab_empty.html.
 
 2. DOCUMENTATION & PEDAGOGICAL TEMPLATES (CC BY 4.0)
-   Applies to README.md and notes/sample_notes_template.md.
+   Applies to README.md and notes/sample_notes_template.md, except the
+   two published reference translations quoted in the sample template
+   (N. Ch. Chourmouziadis, 1978; G. K. Ioannidis, 1966), which are short
+   attributed quotations and remain under their holders' copyright.
 
 ------------------------------------------------------------------------
 MIT License
 ------------------------------------------------------------------------
 
-Copyright (c) 2026 Stylianos Chronopoulos (University of Ioannina) and Google Gemini 4 Neon
+Copyright (c) 2026 Stylianos Chronopoulos (University of Ioannina)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -41,8 +44,7 @@ Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 Documentation and sample pedagogical templates in this repository are
 licensed under the Creative Commons Attribution 4.0 International License
-(CC BY 4.0) by Stylianos Chronopoulos (University of Ioannina) and
-Google Gemini 4 Neon.
+(CC BY 4.0) by Stylianos Chronopoulos (University of Ioannina).
 
 You are free to share (copy and redistribute the material in any medium
 or format) and adapt (remix, transform, and build upon the material for

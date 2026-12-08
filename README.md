@@ -189,7 +189,7 @@ python verify_studio.py
 
 If your local `.md` notes incorporate excerpts from **copyrighted modern translations** (in the hidden evaluation criteria) or a **recent copyrighted critical edition**:
 - Distributing a compiled `<work>_translaition_lab.html` inside a **closed university LMS / e-class** for enrolled students falls under standard institutional teaching workflows (subject to your local educational copyright rules).
-- When sharing notes in an **open public repository (GitHub / Zenodo)** under an open license (e.g., CC BY 4.0), use **public-domain Greek texts** (such as Perseus / Open Greek and Latin editions) and **your own original indicative translations** rather than copyrighted third-party translations.
+- When sharing notes in an **open public repository (GitHub / Zenodo)** under an open license (e.g., CC BY 4.0), use **public-domain Greek texts** (such as Perseus / Open Greek and Latin editions) and **your own original indicative translations**; quote copyrighted third-party translations only briefly, with full bibliographic references, and exclude them from your open license (as the sample template does).
 
 ---
 
@@ -260,4 +260,4 @@ Version 2.0 of the Ancient Greek TranslAItion Lab was realized by the author wit
 
 ### License
 - **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
-- **Documentation and sample templates** (`README.md`, `notes/sample_notes_template.md`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (see [`LICENSE`](LICENSE)).
+- **Documentation and sample templates** (`README.md`, `notes/sample_notes_template.md`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (see [`LICENSE`](LICENSE)). The reference translations by N. Ch. Chourmouziadis and G. K. Ioannidis quoted in the sample template are short attributed quotations and are not covered by this license.
