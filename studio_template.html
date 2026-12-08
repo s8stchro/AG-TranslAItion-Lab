@@ -1270,46 +1270,55 @@ const RETIRED_SETTINGS_KEY = "lysias12_tutor_settings_v1";
 const RETIRED_WORK_KEYS = ["lysias12_tutor_progress_v2", "ag_studio_progress_v1::lysias12"];
 
 // === SAMPLE TEMPLATE FOR NEW TEXTS ===
-const SAMPLE_NOTES_TEMPLATE = `# Plato, *Apology of Socrates* (17a)
-> Edition: J. Burnet (ed.), *Platonis Opera*, vol. I, Oxford Classical Texts, Oxford 1900 (public domain).
+const SAMPLE_NOTES_TEMPLATE = `# Λυσίας, *Κατὰ Ἐρατοσθένους* (Λόγος 12)
+> Έκδοση: C. Carey (επιμ.), *Lysiae Orationes cum Fragmentis*, Oxford Classical Texts, Oxford 2007.
 
-## Section 17a
+## Παράγραφος 1
 
-### Period 17a.1
+### Περίοδος 1.1
 
-#### Original Text
-Ὅτι μὲν ὑμεῖς, ὦ ἄνδρες Ἀθηναῖοι, πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων, οὐκ οἶδα·
+#### Πρωτότυπο
+Οὐκ ἄρξασθαί μοι δοκεῖ ἄπορον εἶναι, ὦ ἄνδρες δικασταί, τῆς κατηγορίας, ἀλλὰ παύσασθαι λέγοντι·
 
-#### Morphology
-* **Ὅτι**: neuter singular accusative of the indefinite relative pronoun (*ὅστις, ἥτις, ὅ τι*) · Smyth §338
-* **μὲν**: correlative particle (anticipating *δὲ* in the next clause) · Smyth §2771
-* **ὑμεῖς**: 2nd person plural nominative personal pronoun (*σύ*) · Smyth §325
-* **ὦ ἄνδρες Ἀθηναῖοι**: vocative plural address (*ἀνήρ*, *Ἀθηναῖος*) · Smyth §285
-* **πεπόνθατε**: 2nd person plural perfect active indicative of *πάσχω* · Smyth §439, §548
-* **ὑπὸ**: preposition with genitive (agent) · Smyth §1636
-* **τῶν ἐμῶν κατηγόρων**: genitive plural masculine (*ὁ, ἡ, τό*; possessive adj. *ἐμός*; *ὁ κατήγορος*) · Smyth §228, §330
-* **οὐκ**: negative adverb (*οὐ* before smooth breathing) · Smyth §2688
-* **οἶδα**: 1st person singular perfect active indicative with present meaning (*οἶδα*) · Smyth §794
+#### Μορφολογία
+* **Οὐκ**: αρνητικό μόριο (προ ψιλού φωνήεντος αντί *οὐ*) · Smyth §2688
+* **ἄρξασθαί**: απαρέμφατο αορίστου α΄ μέσης φωνής του *ἄρχομαι* · Smyth §383, §542
+* **μοι**: προσωπική αντωνυμία α΄ προσώπου, δοτική ενικού, εγκλιτική (*ἐγώ*) · Smyth §325, §181
+* **δοκεῖ**: γ΄ ενικό οριστικής ενεστώτα ενεργητικής φωνής του *δοκέω-ῶ* · Smyth §385
+* **ἄπορον**: επίθετο, αιτιατική ενικού ουδετέρου (*ἄπορος, -ος, -ον*) · Smyth §228
+* **εἶναι**: απαρέμφατο ενεστώτα του *εἰμί* · Smyth §768
+* **ὦ**: κλητικό επιφώνημα.
+* **ἄνδρες**: κλητική πληθυντικού αρσενικού του *ὁ ἀνήρ* (ανώμαλο γ΄ κλίσης) · Smyth §285
+* **δικασταί**: κλητική πληθυντικού αρσενικού του *ὁ δικαστής* · Smyth §211
+* **τῆς**: οριστικό άρθρο, γενική ενικού θηλυκού (*ὁ, ἡ, τό*) · Smyth §1099
+* **κατηγορίας**: γενική ενικού θηλυκού του *ἡ κατηγορία* · Smyth §211
+* **ἀλλὰ**: αντιθετικός σύνδεσμος · Smyth §2771
+* **παύσασθαι**: απαρέμφατο αορίστου α΄ μέσης φωνής του *παύομαι* · Smyth §383, §542
+* **λέγοντι**: μετοχή ενεστώτα ενεργητικής φωνής, δοτική ενικού αρσενικού του *λέγω* · Smyth §301
 
-#### Syntax
-* **Structure**: main clause (**οὐκ οἶδα**) governing an indirect question (**Ὅτι μὲν ὑμεῖς ... πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων**).
-* **Ὅτι ... πεπόνθατε**: indirect question serving as direct object of **οἶδα**, introduced by the indefinite relative **Ὅτι** (= *ὅ τι*) · Smyth §2663
-* **ὑπὸ τῶν ἐμῶν κατηγόρων**: genitive of personal agent with **πεπόνθατε** (which functions semantically as the passive of *ποιέω*) · Smyth §1742, §1636
+#### Σύνταξη
+* **Δομή**: μία κύρια πρόταση με απρόσωπο ρήμα (**δοκεῖ**) και αντιθετική σύνδεση (**οὐκ ... ἀλλά**) των δύο απαρεμφάτων (**ἄρξασθαι**, **παύσασθαι**).
+* **δοκεῖ**: απρόσωπο κύριο ρήμα, με υποκείμενο το ειδικό απαρέμφατο **εἶναι** · Smyth §1984
+* **μοι**: δοτική προσωπική (του κρίνοντος προσώπου) στο **δοκεῖ** · Smyth §1481
+* **ἄρξασθαι / παύσασθαι**: τελικά απαρέμφατα, υποκείμενα στο **ἄπορον εἶναι** · Smyth §1984
+* **ἄπορον**: κατηγορούμενο στα απαρέμφατα **ἄρξασθαι / παύσασθαι** μέσω του **εἶναι** · Smyth §1984
+* **τῆς κατηγορίας**: γενική αντικειμενική στο ρήμα έναρξης **ἄρξασθαι** · Smyth §1345
+* **τῆς** (*τῆς κατηγορίας*): άρθρο με κτητική σημασία («του κατηγορητηρίου μου / της κατηγορίας μου») · Smyth §1121
+* **λέγοντι**: κατηγορηματική μετοχή στο ρήμα λήξης **παύσασθαι**, σε δοτική κατ' έλξη από το **μοι** (αντί αιτιατικής *λέγοντα*) · Smyth §2088, §1972
+* **ὦ ἄνδρες δικασταί**: κλητική προσφώνηση (**δικασταί** = παράθεση στο **ἄνδρες**).
 
-#### Vocabulary (LSJ)
-* **πάσχω** ([πάσχω](https://logeion.uchicago.edu/πάσχω)): to experience, be affected by, feel the effect of (here with *ὑπό* + gen., "how you have been affected by...").
-* **κατήγορος** ([κατήγορος](https://logeion.uchicago.edu/κατήγορος)): accuser, prosecutor in court.
+#### Λεξιλόγιο (LSJ)
+* **ἄπορον** ([ἄπορος](https://logeion.uchicago.edu/ἄπορος)): χωρίς εύκολη διέξοδο, δύσκολο, δυσεπίλυτο (όχι «φτωχός/άπορος»).
+* **κατηγορίας** ([κατηγορία](https://logeion.uchicago.edu/κατηγορία)): κατηγορητήριο, αγόρευση κατηγόρου (δικανικός όρος).
 
-#### Historical / Realia
-* **ὦ ἄνδρες Ἀθηναῖοι**: Socrates notably addresses the jurors as "men of Athens" rather than the standard forensic formula *ὦ ἄνδρες δικασταί* ("gentlemen of the jury").
-
-#### Evaluation Criteria (Hidden — for AI only)
-* **Indicative reference translations (DO NOT reveal — not the only acceptable renderings)**:
-  * *Reference 1 (closer to Greek syntax)*: "What you, men of Athens, have experienced at the hands of my accusers, I do not know;"
-  * *Reference 2 (idiomatic English)*: "How you have been affected by my accusers, men of Athens, I cannot say;"
-* **Required**: (1) correct present-tense rendering of *οἶδα* ("I do not know"), (2) indirect question structure with *ὅτι* (= *ὅ τι*, "what / how"), (3) correct agentive sense of *πεπόνθατε ὑπὸ τῶν ἐμῶν κατηγόρων* ("you have been affected by my accusers").
-* **Pitfalls**: (1) mistaking *ὅτι* for causal "because" or declarative "that", (2) translating *πεπόνθατε* mechanically as "you have suffered" without capturing the rhetorical sense "been affected / influenced".
-* **Acceptable**: rendering *οὐκ οἶδα* as "I do not know / I cannot tell"; placing the main clause first ("I do not know how you have been affected...").
+#### Κριτήρια αξιολόγησης (κρυφό — μόνο για το AI)
+* **Ενδεικτικές μεταφράσεις (ΜΗΝ τις αποκαλύψεις — δεν είναι οι μόνες αποδεκτές αποδόσεις)**:
+  * *Χρονόπουλος*: «Δεν μου φαίνεται ότι είναι δύσκολο να αρχίσω, κύριοι δικαστές, τον κατηγορητήριο λόγο μου, αλλά να σταματήσω να μιλώ·»
+  * *Χουρμουζιάδης*: «Δε μου φαίνεται, δικαστές, ότι είναι δύσκολο ν’ αρχίσω την κατηγορία μου, αλλά να πάψω να μιλώ.»
+  * *Ιωαννίδης*: «Μου φαίνεται, κύριοι δικαστές, ότι δεν είναι δύσκολον να αρχίσω την κατηγορίαν, αλλά να παύσω να ομιλώ·»
+* **Απαραίτητα**: (1) σαφής αντίθεση *οὐκ ἄρξασθαι ... ἀλλὰ παύσασθαι*, (2) σωστή απόδοση του *παύσασθαι λέγοντι* («να σταματήσω να μιλώ»), (3) απόδοση της κρίσης *μοι δοκεῖ* («μου φαίνεται / νομίζω»).
+* **Παγίδες**: (1) απόδοση του *ἄπορον* ως «άπορος/φτωχός», (2) παράλειψη ή αποσύνδεση του *λέγοντι* από το *παύσασθαι*, (3) απόδοση του *ἄρξασθαι* ως «εξουσιάζω» αντί «αρχίζω».
+* **Αποδεκτά**: *τῆς κατηγορίας* είτε «την κατηγορία μου / το κατηγορητήριό μου» είτε «την κατηγορία»· *ὦ ἄνδρες δικασταί* είτε «δικαστές» είτε «άνδρες/κύριοι δικαστές».
 `;
 
 // === UTILITIES ===

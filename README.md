@@ -8,7 +8,7 @@ A standalone, zero-backend, single-file web application for university **Ancient
 
 - **Live Web App (GitHub Pages):** [https://s8stchro.github.io/AG-TranslAItion-Lab/](https://s8stchro.github.io/AG-TranslAItion-Lab/)
 - **Offline Single-File Shell:** [`ag_translaition_lab_empty.html`](ag_translaition_lab_empty.html)
-- **Sample Notes Template (Plato, *Apology* 17a):** [`notes/sample_notes_template.md`](notes/sample_notes_template.md)
+- **Sample Notes Template (Lysias 12.1, notes in Modern Greek):** [`notes/sample_notes_template.md`](notes/sample_notes_template.md)
 
 ---
 
@@ -44,7 +44,7 @@ A standalone, zero-backend, single-file web application for university **Ancient
 
 ## Part A — Instructor Guide: What Files to Prepare & How
 
-This public repository intentionally ships **without** a copyrighted third-party text or translation corpus. Instead, it provides the complete studio engine, a public-domain starter template ([`notes/sample_notes_template.md`](notes/sample_notes_template.md)), and the methodology below so instructors can prepare notes for **any Ancient Greek author or seminar text** (prose, oratory, historiography, philosophy, or drama).
+This public repository intentionally ships **without** a copyrighted third-party text or translation corpus. Instead, it provides the complete studio engine, a one-period starter template (Lysias, *Against Eratosthenes* 12.1, with notes in Modern Greek: [`notes/sample_notes_template.md`](notes/sample_notes_template.md)), and the methodology below so instructors can prepare notes for **any Ancient Greek author or seminar text** (prose, oratory, historiography, philosophy, or drama).
 
 ### 1. Recommended Source Material to Gather First
 
@@ -74,7 +74,7 @@ Level 1 hints and Level 2 analysis always use the notes, whatever the setting. E
 
 ### 3. Exact Markdown (`.md`) Structure
 
-Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (or click **Texts → Download template (.md)** inside the app). The built-in parser accepts **both English and Greek** section headings:
+Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (or click **Texts → Download template (.md)** inside the app). The sample uses Greek headings; the built-in parser accepts **both English and Greek** section headings, shown here in English:
 
 ```markdown
 # Author, *Title of Work* (Optional Scope)
@@ -241,7 +241,7 @@ AG-TranslAItion-Lab/
 ├── build_studio.py                        # CLI builder for custom .md -> standalone .html packages
 ├── verify_studio.py                       # Automated validation & Node.js parser test suite
 └── notes/
-    └── sample_notes_template.md           # Public-domain Plato Apology 17a template (with dual references)
+    └── sample_notes_template.md           # Lysias 12.1 sample template (Greek headings, reference translations)
 ```
 
 ---
@@ -251,7 +251,7 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
 
 The DOI above is Zenodo's **concept DOI**: it covers all releases and always resolves to the latest version. To cite a specific release, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.24939329) (v2.0.0: [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230); v1.0.0: [10.5281/zenodo.24939330](https://doi.org/10.5281/zenodo.24939330)).
 
