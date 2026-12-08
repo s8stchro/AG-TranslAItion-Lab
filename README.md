@@ -15,12 +15,12 @@ A standalone, zero-backend, single-file web application for university **Ancient
 ## Core Pedagogical Design
 
 1. **Period-by-period workflow with continuous context:** Long paragraphs are divided into manageable periods or clauses, while a **Full Text** reading view and an inline **Section context** toggle preserve the continuity of the original Greek.
-2. **Two-level Socratic scaffolding (Morphology & Syntax):**
+2. **Two-level scaffolding (Morphology & Syntax):**
    - **Level 1 · Hint (AI + Smyth §):** Concise, non-spoiler guidance grounded in the instructor's notes. For **Syntax Level 1**, hints show **syntactic attachment/dependency only** (*"main verb"*, *"coordinating conjunction"*, *"connects to X"*), deliberately withholding syntactic labels (*subject*, *genitive absolute*, *causal participle*, etc.) so students discover the construction themselves.
    - **Level 2 · Full Analysis (Offline, Instant):** Displays the instructor's complete verified analysis with clickable links to **H. W. Smyth, *A Greek Grammar for Colleges*** (Perseus Digital Library) and **LSJ** (Logeion), without consuming AI quota.
-3. **Three-tier Socratic translation evaluation:**
+3. **Three-tier translation evaluation:**
    - **Accurate (`accurate`)**: faithful in wording, syntax, tense/aspect, and nuance (including natural, idiomatic renderings).
-   - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise Socratic hint.
+   - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise hint.
    - **Needs revision (`needs_revision`)**: substantive error of syntax, morphology, mood/tense, core meaning, or omission.
    - Before choosing a tier, the evaluator performs an **internal, hidden word-by-word audit (`lexical_check`)** inside the same single API call (zero extra latency or cost), checking every semantically loaded word and conjunction while respecting natural target-language case adaptations and paraphrases.
 4. **One-click packaging for classes:** Instructors load any `.md` notes file in the browser and click **Export HTML** to download a clean, self-contained `<work>_translaition_lab.html` file containing *only* that text (no API key or personal history), ready to distribute via LMS/e-class or email. **Export HTML (no answers)** produces a `<work>_translaition_lab_student.html` without the hidden evaluation criteria (see [Hidden criteria are not secret](#hidden-criteria-are-not-secret)).
@@ -206,7 +206,7 @@ If your local `.md` notes incorporate excerpts from **copyrighted modern transla
    - **Click** a word (or **Shift + click** a phrase) and try **Level 1 · Hint** first; use **Level 2 · Full Analysis** whenever you want the complete verified grammar and LSJ notes.
 4. **Translate & revise:**
    - Draft your translation on the right (autosaved as you type) and click **Evaluate translation**.
-   - Revise using the Socratic hints until the period reaches **Generally correct** or **✓ Accurate**.
+   - Revise using the hints until the period reaches **Generally correct** or **✓ Accurate**.
 5. **Save & submit your work:**
    - Click **Save / Export** to download a **printable HTML document** (for PDF/Word submission), a **Markdown (`.md`)** file, or a **JSON backup** (to transfer progress between computers). Individual periods are automatically reassembled into continuous paragraphs on export.
    - **Empty the app:** **Texts → Remove all texts** deletes every uploaded text and all saved translations, attempt history and hints from the browser in one step (the API key is kept; use **API Key → Remove key** for that). A text built into an exported HTML file is part of that file and stays; open the blank lab ([`ag_translaition_lab_empty.html`](ag_translaition_lab_empty.html) or the live app) for an app without any text.
