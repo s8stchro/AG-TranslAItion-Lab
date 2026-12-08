@@ -187,3 +187,25 @@ Legend: **Fixed** · **Partly** (some of it done, rest open) · **Documented** (
 ### Also changed during the release
 - `.zenodo.json` added: Zenodo's GitHub integration could not read the extended CITATION.cff ("Citation metadata load failed"); `.zenodo.json` now supplies the Zenodo metadata.
 - "Remove all texts" added to empty the app in one step (API key kept).
+
+---
+
+## Status after v2.1.0
+
+**Release:** v2.1.0, 2026-12-08 · [PR #2](https://github.com/s8stchro/AG-TranslAItion-Lab/pull/2) · Zenodo [10.5281/zenodo.24970969](https://doi.org/10.5281/zenodo.24970969).
+**Verification:** `verify_studio.py` passes on both builds, with tests updated for the new sample; the sample checked in the browser; the live GitHub Pages app is identical to the `index.html` on main.
+
+Only items whose status or notes changed are listed; everything else stands as in the v2.0.0 table. Legend as above, plus **Superseded** (the finding no longer applies because the material it concerned was replaced).
+
+| Item | Status | What was done |
+|---|---|---|
+| Tutor #2 · Philological slips in the sample notes | **Superseded** | The former sample was replaced by Lysias, *Against Eratosthenes* 12.1 (ed. Carey, OCT 2007), with notes in Modern Greek, in `notes/sample_notes_template.md` and in the in-app template download. The new sample has not been reviewed by the panel. |
+| DH #4 · AI listed as author | **Fixed** (completed) | `LICENSE` no longer names Gemini as a copyright holder; the AI systems are credited as tools only. |
+| New · Copyright of quoted translations | **Fixed** | The sample quotes two published translations (Chourmouziadis 1978, Ioannidis 1966) briefly, inside the hidden criteria and with full references; CC BY 4.0 excludes them (`LICENSE`, README, `.zenodo.json`); the README copyright note explains how to quote third-party translations in open repositories. |
+| Dev #13 · Lysias-specific leftovers | **Fixed** (unchanged) | Lysias 12.1 is now the deliberate public sample; private course material stays local, and the banned-terms check passes on both builds. |
+| Dev #14 · Thin tests; no CI | **Partly** | Tests updated for the new sample, with a separate Lysias 12.1 test text in English headings for phrase entries, realia and answer-free export; still no CI workflow. |
+
+### Also changed in v2.1.0
+- Reference translations in the sample sit inside the hidden criteria block: the parser has no field for a separate translations heading, so they would otherwise not reach the evaluator.
+- Wording: the label previously attached to the hint and feedback method removed from the app, the evaluator's instructions, the documentation, the metadata keywords and this review (keyword now "Translation tutoring"); the evaluator prompt version is now `eval-v10` (recorded with each attempt).
+- The former sample text removed from the tests and from this review's examples.
