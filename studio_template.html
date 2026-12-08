@@ -1758,7 +1758,7 @@ function linkifySmythRefs(html, allowBareSmyth = false) {
       const sub = out.split(/(<a\b[^>]*>.*?<\/a>)/g);
       out = sub.map((part) => {
         if (part.startsWith("<a")) return part;
-        // Bare "§N" (no "Smyth" prefix): never link numbers with a letter suffix such as "§17a",
+        // Bare "§N" (no "Smyth" prefix): never link numbers with a letter suffix such as "§3b",
         // which are passage references (Stephanus, sections), not Smyth paragraphs.
         return part.replace(/(§§?\s*)(\d{1,4}(?![\dA-Za-zΑ-Ωα-ω])(?:\s*[,–\-]\s*(?:§§?\s*)?\d{1,4}(?![\dA-Za-zΑ-Ωα-ω]))*)/g, (_, prefix, nums) => {
           return prefix + linkifySmythNumList(nums, /§§|,/.test(prefix + nums));
