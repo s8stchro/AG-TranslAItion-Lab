@@ -8,19 +8,19 @@ A standalone, zero-backend, single-file web application for university **Ancient
 
 - **Live Web App (GitHub Pages):** [https://s8stchro.github.io/AG-TranslAItion-Lab/](https://s8stchro.github.io/AG-TranslAItion-Lab/)
 - **Offline Single-File Shell:** [`ag_translaition_lab_empty.html`](ag_translaition_lab_empty.html)
-- **Sample Notes Template (Plato, *Apology* 17a):** [`notes/sample_notes_template.md`](notes/sample_notes_template.md)
+- **Sample Notes Template (Lysias 12.1, notes in Modern Greek):** [`notes/sample_notes_template.md`](notes/sample_notes_template.md)
 
 ---
 
 ## Core Pedagogical Design
 
 1. **Period-by-period workflow with continuous context:** Long paragraphs are divided into manageable periods or clauses, while a **Full Text** reading view and an inline **Section context** toggle preserve the continuity of the original Greek.
-2. **Two-level Socratic scaffolding (Morphology & Syntax):**
+2. **Two-level scaffolding (Morphology & Syntax):**
    - **Level 1 · Hint (AI + Smyth §):** Concise, non-spoiler guidance grounded in the instructor's notes. For **Syntax Level 1**, hints show **syntactic attachment/dependency only** (*"main verb"*, *"coordinating conjunction"*, *"connects to X"*), deliberately withholding syntactic labels (*subject*, *genitive absolute*, *causal participle*, etc.) so students discover the construction themselves.
    - **Level 2 · Full Analysis (Offline, Instant):** Displays the instructor's complete verified analysis with clickable links to **H. W. Smyth, *A Greek Grammar for Colleges*** (Perseus Digital Library) and **LSJ** (Logeion), without consuming AI quota.
-3. **Three-tier Socratic translation evaluation:**
+3. **Three-tier translation evaluation:**
    - **Accurate (`accurate`)**: faithful in wording, syntax, tense/aspect, and nuance (including natural, idiomatic renderings).
-   - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise Socratic hint.
+   - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise hint.
    - **Needs revision (`needs_revision`)**: substantive error of syntax, morphology, mood/tense, core meaning, or omission.
    - Before choosing a tier, the evaluator performs an **internal, hidden word-by-word audit (`lexical_check`)** inside the same single API call (zero extra latency or cost), checking every semantically loaded word and conjunction while respecting natural target-language case adaptations and paraphrases.
 4. **One-click packaging for classes:** Instructors load any `.md` notes file in the browser and click **Export HTML** to download a clean, self-contained `<work>_translaition_lab.html` file containing *only* that text (no API key or personal history), ready to distribute via LMS/e-class or email. **Export HTML (no answers)** produces a `<work>_translaition_lab_student.html` without the hidden evaluation criteria (see [Hidden criteria are not secret](#hidden-criteria-are-not-secret)).
@@ -44,7 +44,7 @@ A standalone, zero-backend, single-file web application for university **Ancient
 
 ## Part A — Instructor Guide: What Files to Prepare & How
 
-This public repository intentionally ships **without** a copyrighted third-party text or translation corpus. Instead, it provides the complete studio engine, a public-domain starter template ([`notes/sample_notes_template.md`](notes/sample_notes_template.md)), and the methodology below so instructors can prepare notes for **any Ancient Greek author or seminar text** (prose, oratory, historiography, philosophy, or drama).
+This public repository intentionally ships **without** a copyrighted third-party text or translation corpus. Instead, it provides the complete studio engine, a one-period starter template (Lysias, *Against Eratosthenes* 12.1, with notes in Modern Greek: [`notes/sample_notes_template.md`](notes/sample_notes_template.md)), and the methodology below so instructors can prepare notes for **any Ancient Greek author or seminar text** (prose, oratory, historiography, philosophy, or drama).
 
 ### 1. Recommended Source Material to Gather First
 
@@ -74,7 +74,7 @@ Level 1 hints and Level 2 analysis always use the notes, whatever the setting. E
 
 ### 3. Exact Markdown (`.md`) Structure
 
-Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (or click **Texts → Download template (.md)** inside the app). The built-in parser accepts **both English and Greek** section headings:
+Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (or click **Texts → Download template (.md)** inside the app). The sample uses Greek headings; the built-in parser accepts **both English and Greek** section headings, shown here in English:
 
 ```markdown
 # Author, *Title of Work* (Optional Scope)
@@ -189,7 +189,7 @@ python verify_studio.py
 
 If your local `.md` notes incorporate excerpts from **copyrighted modern translations** (in the hidden evaluation criteria) or a **recent copyrighted critical edition**:
 - Distributing a compiled `<work>_translaition_lab.html` inside a **closed university LMS / e-class** for enrolled students falls under standard institutional teaching workflows (subject to your local educational copyright rules).
-- When sharing notes in an **open public repository (GitHub / Zenodo)** under an open license (e.g., CC BY 4.0), use **public-domain Greek texts** (such as Perseus / Open Greek and Latin editions) and **your own original indicative translations** rather than copyrighted third-party translations.
+- When sharing notes in an **open public repository (GitHub / Zenodo)** under an open license (e.g., CC BY 4.0), use **public-domain Greek texts** (such as Perseus / Open Greek and Latin editions) and **your own original indicative translations**; quote copyrighted third-party translations only briefly, with full bibliographic references, and exclude them from your open license (as the sample template does).
 
 ---
 
@@ -206,7 +206,7 @@ If your local `.md` notes incorporate excerpts from **copyrighted modern transla
    - **Click** a word (or **Shift + click** a phrase) and try **Level 1 · Hint** first; use **Level 2 · Full Analysis** whenever you want the complete verified grammar and LSJ notes.
 4. **Translate & revise:**
    - Draft your translation on the right (autosaved as you type) and click **Evaluate translation**.
-   - Revise using the Socratic hints until the period reaches **Generally correct** or **✓ Accurate**.
+   - Revise using the hints until the period reaches **Generally correct** or **✓ Accurate**.
 5. **Save & submit your work:**
    - Click **Save / Export** to download a **printable HTML document** (for PDF/Word submission), a **Markdown (`.md`)** file, or a **JSON backup** (to transfer progress between computers). Individual periods are automatically reassembled into continuous paragraphs on export.
    - **Empty the app:** **Texts → Remove all texts** deletes every uploaded text and all saved translations, attempt history and hints from the browser in one step (the API key is kept; use **API Key → Remove key** for that). A text built into an exported HTML file is part of that file and stays; open the blank lab ([`ag_translaition_lab_empty.html`](ag_translaition_lab_empty.html) or the live app) for an app without any text.
@@ -241,7 +241,7 @@ AG-TranslAItion-Lab/
 ├── build_studio.py                        # CLI builder for custom .md -> standalone .html packages
 ├── verify_studio.py                       # Automated validation & Node.js parser test suite
 └── notes/
-    └── sample_notes_template.md           # Public-domain Plato Apology 17a template (with dual references)
+    └── sample_notes_template.md           # Lysias 12.1 sample template (Greek headings, reference translations)
 ```
 
 ---
@@ -251,7 +251,7 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
 
 The DOI above is Zenodo's **concept DOI**: it covers all releases and always resolves to the latest version. To cite a specific release, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.24939329) (v2.0.0: [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230); v1.0.0: [10.5281/zenodo.24939330](https://doi.org/10.5281/zenodo.24939330)).
 
@@ -260,4 +260,4 @@ Version 2.0 of the Ancient Greek TranslAItion Lab was realized by the author wit
 
 ### License
 - **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
-- **Documentation and sample templates** (`README.md`, `notes/sample_notes_template.md`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (see [`LICENSE`](LICENSE)).
+- **Documentation and sample templates** (`README.md`, `notes/sample_notes_template.md`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (see [`LICENSE`](LICENSE)). The reference translations by N. Ch. Chourmouziadis and G. K. Ioannidis quoted in the sample template are short attributed quotations and are not covered by this license.

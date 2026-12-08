@@ -7,7 +7,7 @@ message: >-
   Neon and Anthropic Claude Opus 5.5 (see the AI assistance note in
   README.md); the AI systems are credited as tools, not as authors.
 type: software
-version: "2.0.0"
+version: "2.1.0"
 # Concept DOI: resolves to the latest version and covers all releases
 doi: "10.5281/zenodo.24939329"
 identifiers:
@@ -31,7 +31,7 @@ abstract: >-
   Ancient Greek translation seminars on prose and verse texts. Combines
   instructor-authored philological notes (Morphology, Syntax, LSJ/Logeion
   vocabulary, historical realia, and Perseus-linked H. W. Smyth grammar
-  references) with two-level Socratic scaffolding, dependency-only syntax
+  references) with two-level scaffolding, dependency-only syntax
   hints, and a three-tier LLM translation evaluator featuring an internal
   word-by-word lexical audit, powered by the user's own Google AI Studio
   (Gemini) API key. The translation unit (prose period or group of verses)
@@ -46,7 +46,7 @@ keywords:
   - "Ancient Greek"
   - "Classics pedagogy"
   - "Digital Humanities"
-  - "Socratic tutoring"
+  - "Translation tutoring"
   - "LLM-assisted translation"
   - "H. W. Smyth"
   - "single-file web application"
