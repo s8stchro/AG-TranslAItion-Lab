@@ -1402,7 +1402,7 @@ function parseMorphologyItems(morphMd) {
         normGreek(noParens),
         normGreek(expanded)
       ].filter(Boolean)));
-      // Per-token keys so that phrase entries (e.g. "τῶν ἐμῶν κατηγόρων") are found by clicking any of their words
+      // Per-token keys so that phrase entries (e.g. "ὦ ἄνδρες δικασταί") are found by clicking any of their words
       const tokenKeys = Array.from(new Set(
         expanded.split(/[\s,;·.…\-–—\/]+/).map(normGreek).filter(Boolean)
       ));
