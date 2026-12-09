@@ -1262,6 +1262,9 @@ const EMBEDDED_WORK_MD = __EMBEDDED_WORK_MD_JSON__;
 /*__EMBEDDED_WORK_END__*/
 const SMYTH_MORPH_INDEX = __SMYTH_MORPH_INDEX_JSON__;
 const SMYTH_SYNTAX_INDEX = __SMYTH_SYNTAX_INDEX_JSON__;
+// School grammar «Γραμματική της Αρχαίας Ελληνικής Γλώσσας (Γυμνασίου - Λυκείου)» on ebooks.edu.gr, cited as
+// «Οικονόμου §N»: paragraph -> [chapter page index, opening words for a text fragment] (build_oikonomou_index.py).
+const OIKONOMOU_INDEX = __OIKONOMOU_INDEX_JSON__;
 
 // === STORAGE KEYS ===
 const STORAGE_SETTINGS_KEY = "ag_studio_settings_v1";      // shared API key, model & student name
@@ -1285,19 +1288,19 @@ const SAMPLE_NOTES_TEMPLATE = `# Λυσίας, *Κατὰ Ἐρατοσθένο�
 
 #### Μορφολογία
 * **Οὐκ**: αρνητικό μόριο (προ ψιλού φωνήεντος αντί *οὐ*) · Smyth §2688
-* **ἄρξασθαί**: απαρέμφατο αορίστου α΄ μέσης φωνής του *ἄρχομαι* · Smyth §383, §542
-* **μοι**: προσωπική αντωνυμία α΄ προσώπου, δοτική ενικού, εγκλιτική (*ἐγώ*) · Smyth §325, §181
-* **δοκεῖ**: γ΄ ενικό οριστικής ενεστώτα ενεργητικής φωνής του *δοκέω-ῶ* · Smyth §385
-* **ἄπορον**: επίθετο, αιτιατική ενικού ουδετέρου (*ἄπορος, -ος, -ον*) · Smyth §228
-* **εἶναι**: απαρέμφατο ενεστώτα του *εἰμί* · Smyth §768
+* **ἄρξασθαί**: απαρέμφατο αορίστου α΄ μέσης φωνής του *ἄρχομαι* · Smyth §383, §542 · Οικονόμου §278, §284, §282
+* **μοι**: προσωπική αντωνυμία α΄ προσώπου, δοτική ενικού, εγκλιτική (*ἐγώ*) · Smyth §325, §181 · Οικονόμου §222, §41, §43
+* **δοκεῖ**: γ΄ ενικό οριστικής ενεστώτα ενεργητικής φωνής του *δοκέω-ῶ* · Smyth §385 · Οικονόμου §322, §323
+* **ἄπορον**: επίθετο, αιτιατική ενικού ουδετέρου (*ἄπορος, -ος, -ον*) · Smyth §228 · Οικονόμου §94, §98
+* **εἶναι**: απαρέμφατο ενεστώτα του *εἰμί* · Smyth §768 · Οικονόμου §275
 * **ὦ**: κλητικό επιφώνημα.
-* **ἄνδρες**: κλητική πληθυντικού αρσενικού του *ὁ ἀνήρ* (ανώμαλο γ΄ κλίσης) · Smyth §285
-* **δικασταί**: κλητική πληθυντικού αρσενικού του *ὁ δικαστής* · Smyth §211
-* **τῆς**: οριστικό άρθρο, γενική ενικού θηλυκού (*ὁ, ἡ, τό*) · Smyth §332
-* **κατηγορίας**: γενική ενικού θηλυκού του *ἡ κατηγορία* · Smyth §211
+* **ἄνδρες**: κλητική πληθυντικού αρσενικού του *ὁ ἀνήρ* (ανώμαλο γ΄ κλίσης) · Smyth §285 · Οικονόμου §130
+* **δικασταί**: κλητική πληθυντικού αρσενικού του *ὁ δικαστής* · Smyth §211 · Οικονόμου §86, §91
+* **τῆς**: οριστικό άρθρο, γενική ενικού θηλυκού (*ὁ, ἡ, τό*) · Smyth §332 · Οικονόμου §78
+* **κατηγορίας**: γενική ενικού θηλυκού του *ἡ κατηγορία* · Smyth §211 · Οικονόμου §86, §91
 * **ἀλλὰ**: αντιθετικός σύνδεσμος · Smyth §2775
-* **παύσασθαι**: απαρέμφατο αορίστου α΄ μέσης φωνής του *παύομαι* · Smyth §383, §542
-* **λέγοντι**: μετοχή ενεστώτα ενεργητικής φωνής, δοτική ενικού αρσενικού του *λέγω* · Smyth §301
+* **παύσασθαι**: απαρέμφατο αορίστου α΄ μέσης φωνής του *παύομαι* · Smyth §383, §542 · Οικονόμου §278, §284, §282
+* **λέγοντι**: μετοχή ενεστώτα ενεργητικής φωνής, δοτική ενικού αρσενικού του *λέγω* · Smyth §301 · Οικονόμου §187
 
 #### Σύνταξη
 * **Δομή**: μία κύρια πρόταση με απρόσωπο ρήμα (**δοκεῖ**) και αντιθετική σύνδεση (**οὐκ ... ἀλλά**) των δύο απαρεμφάτων (**ἄρξασθαι**, **παύσασθαι**).
@@ -1735,6 +1738,25 @@ function smythUrl(paraNum) {
   return `${SMYTH_BASE_URL}:smythp=${n}`;
 }
 
+// The e-book has no paragraph anchors: link to the chapter page and let a text fragment
+// (number + first word) scroll to the paragraph; browsers without fragment support open the chapter.
+function oikonomouUrl(paraNum) {
+  const n = Number(paraNum);
+  const entry = OIKONOMOU_INDEX.para[n - 1];
+  if (!entry) return OIKONOMOU_INDEX.base;
+  const [pageIdx, frag] = entry;
+  const page = OIKONOMOU_INDEX.base + OIKONOMOU_INDEX.pages[pageIdx];
+  return frag ? `${page}#:~:text=${encodeURIComponent(frag).replace(/-/g, "%2D")}` : page;
+}
+
+function linkifyOikonomouNums(numStr) {
+  return numStr.replace(/\b(\d{1,3})\b/g, (m, num) => {
+    const n = Number(num);
+    if (n < 1 || n > OIKONOMOU_INDEX.para.length) return m;
+    return `<a class="smyth-link oik-link" href="${oikonomouUrl(n)}" target="_blank" rel="noopener" title="Open Οικονόμου §${n} (ebooks.edu.gr)">${num}</a>`;
+  });
+}
+
 function linkifySmythNumList(numStr, isPlural) {
   if (!isPlural) {
     return numStr.replace(/^(\d{1,4}[a-d]?)(\s*[–\-]\s*(\d{1,4}[a-d]?))?/i, (m, n1, dashPart, n2) => {
@@ -1767,6 +1789,9 @@ function linkifySmythRefs(html, allowBareSmyth = false) {
     let out = tok;
     out = out.replace(/(Smyth\s*,?\s*§§?\s*)(\d{1,4}[a-d]?(?:\s*[,–\-]\s*(?:§§?\s*)?\d{1,4}[a-d]?)*)/gi, (_, prefix, nums) => {
       return prefix + linkifySmythNumList(nums, /§§|,/.test(prefix + nums));
+    });
+    out = out.replace(/(Οικονόμου\s*,?\s*§§?\s*)(\d{1,3}(?:\s*[,–\-]\s*(?:§§?\s*)?\d{1,3})*)/g, (_, prefix, nums) => {
+      return prefix + linkifyOikonomouNums(nums);
     });
     if (allowBareSmyth) {
       const sub = out.split(/(<a\b[^>]*>.*?<\/a>)/g);

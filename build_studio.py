@@ -84,6 +84,8 @@ def build_html(md_text: str, out_path: Path):
         .replace("__EMBEDDED_WORK_MD_JSON__", safe_json_for_script(md_text))
         .replace("__SMYTH_MORPH_INDEX_JSON__", safe_json_for_script(SMYTH_MORPH_INDEX))
         .replace("__SMYTH_SYNTAX_INDEX_JSON__", safe_json_for_script(SMYTH_SYNTAX_INDEX))
+        .replace("__OIKONOMOU_INDEX_JSON__", safe_json_for_script(
+            json.loads((BASE / "oikonomou_index.json").read_text(encoding="utf-8"))))
     )
     out_path.write_text(html, encoding="utf-8")
     print(f"Built {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")

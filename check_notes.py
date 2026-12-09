@@ -5,7 +5,8 @@ Usage:  python check_notes.py notes/my_notes.md [--all]
 Errors (exit code 1): headings the Lab does not recognise (their content is dropped), periods without
 the Greek text, and repeated headings in one period (the later block replaces the earlier one).
 Warnings: missing Morphology / Syntax / Vocabulary, catch-all Smyth sections where a specific
-section exists, and Smyth numbers outside the grammar (1-3048).
+section exists, and Smyth numbers outside the grammar (1-3048). «Οικονόμου §N» citations (school
+grammar on ebooks.edu.gr) are checked against its range (1-444) and never treated as Smyth numbers.
 """
 import argparse
 import re
@@ -55,6 +56,8 @@ CATCH_ALL = {
     2771: "particles in general: the particle's own section (ἀλλά §2775, γάρ §2803, δέ §2834, οὖν §2955 …)",
 }
 SMYTH_MAX = 3048
+OIKONOMOU_MAX = 444
+OIKONOMOU_REF = re.compile(r"Οικονόμου\s*,?\s*§§?\s*(\d+(?:\s*[,–\-]\s*(?:§§?\s*)?\d+)*)")
 
 
 def classify(heading: str):
@@ -107,9 +110,15 @@ def check(md_text: str):
                 else:
                     fields.setdefault(field, ln)
             continue
+        loc = period or section or "(header)"
+        # «Οικονόμου §N» cites the school grammar (§1–444), not Smyth: check its range, then drop it.
+        for m in OIKONOMOU_REF.finditer(line):
+            for num in re.findall(r"\d+", m.group(1)):
+                if not 1 <= int(num) <= OIKONOMOU_MAX:
+                    warnings.append((ln, loc, f"Οικονόμου §{num} is outside the grammar (1–{OIKONOMOU_MAX})"))
+        line = OIKONOMOU_REF.sub("", line)
         for num in re.findall(r"§§?\s*(\d+)", line):
             n = int(num)
-            loc = period or section or "(header)"
             if n < 1 or n > SMYTH_MAX:
                 warnings.append((ln, loc, f"§{n} is outside Smyth (1–{SMYTH_MAX})"))
             elif n in CATCH_ALL:
