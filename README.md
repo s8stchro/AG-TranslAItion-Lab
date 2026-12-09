@@ -16,8 +16,8 @@ A standalone, zero-backend, single-file web application for university **Ancient
 
 1. **Period-by-period workflow with continuous context:** Long paragraphs are divided into manageable periods or clauses, while a **Full Text** reading view and an inline **Section context** toggle preserve the continuity of the original Greek.
 2. **Two-level scaffolding (Morphology & Syntax):**
-   - **Level 1 · Hint (AI + Smyth §):** Concise, non-spoiler guidance grounded in the instructor's notes. For **Syntax Level 1**, hints show **syntactic attachment/dependency only** (*"main verb"*, *"coordinating conjunction"*, *"connects to X"*), deliberately withholding syntactic labels (*subject*, *genitive absolute*, *causal participle*, etc.) so students discover the construction themselves.
-   - **Level 2 · Full Analysis (Offline, Instant):** Displays the instructor's complete verified analysis with clickable links to **H. W. Smyth, *A Greek Grammar for Colleges*** (Perseus Digital Library) and **LSJ** (Logeion), without consuming AI quota.
+   - **Level 1 · Hint (AI + Smyth § / Οικονόμου §):** Concise, non-spoiler guidance grounded in the instructor's notes; morphology hints add the Οικονόμου paragraph next to Smyth whenever the notes give one. Hints and evaluation feedback can be switched between **English and Modern Greek** with the **AI: EN / AI: ΕΛ** button in the top bar. For **Syntax Level 1**, hints show **syntactic attachment/dependency only** (*"main verb"*, *"coordinating conjunction"*, *"connects to X"*), deliberately withholding syntactic labels (*subject*, *genitive absolute*, *causal participle*, etc.) so students discover the construction themselves.
+   - **Level 2 · Full Analysis (Offline, Instant):** Displays the instructor's complete verified analysis with clickable links to **H. W. Smyth, *A Greek Grammar for Colleges*** (Perseus Digital Library), to the Greek school grammar **«Γραμματική της Αρχαίας Ελληνικής Γλώσσας (Γυμνασίου - Λυκείου)»** ([ebooks.edu.gr](https://ebooks.edu.gr/ebooks/v/html/8547/2340/Grammatiki-Archaias-Ellinikis_Gymnasiou-Lykeiou_html-apli/), cited as `Οικονόμου §N`) and to **LSJ** (Logeion), without consuming AI quota.
 3. **Three-tier translation evaluation:**
    - **Accurate (`accurate`)**: faithful in wording, syntax, tense/aspect, and nuance (including natural, idiomatic renderings).
    - **Generally correct (`generally_correct`)**: captures the overall meaning accurately with 1–2 subtle precision issues (e.g., verb register, conjunction nuance, imperfect vs. aorist aspect), each flagged with an ultra-concise hint.
@@ -54,7 +54,7 @@ Before drafting your `.md` notes file for a text, gather the following **four pr
 |---|---|---|
 | **1. Clean polytonic Greek text + edition citation** | Ensures exact word-token matching when students click words in the reader and displays proper scholarly attribution (`> Edition: ...`) across the UI and exports. | Critical edition used in your course, or public-domain / open texts (e.g., Perseus / First1KGreek / Open Greek and Latin). |
 | **2. Two distinct reference translations** *(kept hidden from students)* | Give the AI evaluator examples of acceptable renderings, explicitly marked as *indicative, not the only correct translations* (see [Evaluation Settings](#2-evaluation-settings-ab-toggle) below). | Two published translations representing different styles (e.g., one closer to Greek syntax + one freer/idiomatic), or two instructor-authored renderings. |
-| **3. Core grammatical & lexical notes (Smyth § + LSJ)** | Powers instant offline **Level 2** analysis, supplies verified Perseus `Smyth §` links so the AI never guesses paragraph numbers, and resolves context-dependent vocabulary traps (e.g., legal/forensic terms, false friends). | Instructor lecture notes, H. W. Smyth ([Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0007)), and LSJ ([Logeion](https://logeion.uchicago.edu/)). |
+| **3. Core grammatical & lexical notes (Smyth § + optional Οικονόμου § + LSJ)** | Powers instant offline **Level 2** analysis, supplies verified Perseus `Smyth §` links so the AI never guesses paragraph numbers, and resolves context-dependent vocabulary traps (e.g., legal/forensic terms, false friends). | Instructor lecture notes, H. W. Smyth ([Perseus](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0007)), and LSJ ([Logeion](https://logeion.uchicago.edu/)). |
 | **4. Segmentation plan (prose periods or verse units)** | The unit students translate is always the one *you* define with a `###` heading in the notes. Breaking long Greek paragraphs into 1–3 period/clause units keeps students focused on manageable syntactic spans. In verse, group the two or three lines that form a close syntactic unity into one unit, so they are read and translated together. | Prose: split at major punctuation (`.`, `;`, or high stops `·` where a self-contained clause ends). Verse: split where a sense unit ends, never mid-construction. |
 
 ---
@@ -88,7 +88,7 @@ Start from [`notes/sample_notes_template.md`](notes/sample_notes_template.md) (o
 <Exact polytonic Ancient Greek text of this period or clause.>
 
 #### Morphology
-* **word**: concise grammatical parsing (*lemma*) · Smyth §383
+* **word**: concise grammatical parsing (*lemma*) · Smyth §383 · Οικονόμου §277
 
 #### Syntax
 * **Structure**: one-sentence overview of main and subordinate clauses.
@@ -146,6 +146,8 @@ What the app then does:
 - **One word per bullet in `Morphology`:** Match the exact polytonic spelling in `Original Text` (including elided forms) so clicking any word in the reader retrieves its exact entry.
 - **One phenomenon per bullet in `Syntax`:** Keeps Level 2 cards scannable and ensures Level 1 dependency hints stay crisp and focused.
 - **Verify `Smyth §` numbers inside the notes:** Every `Smyth §N` (including chains like `Smyth §2663, §1972` or ranges `§§2088–2090`) automatically becomes a live Perseus link in Level 2 and anchors Level 1 & Evaluation so the AI never fabricates paragraph numbers.
+- **Optional Οικονόμου references:** write `Οικονόμου §N` (or `Οικονόμου §N, §M`) after the Smyth reference to cite the Greek school grammar on [ebooks.edu.gr](https://ebooks.edu.gr/ebooks/v/html/8547/2340/Grammatiki-Archaias-Ellinikis_Gymnasiou-Lykeiou_html-apli/) (paragraphs 1–444, morphology only). Each becomes a link that opens the right chapter and scrolls to the paragraph. [`smyth_oikonomou.json`](smyth_oikonomou.json) lists the Οικονόμου paragraph(s) matching each Smyth morphology section.
+- **Check the notes file before packaging:** `python check_notes.py path/to/notes.md` reports headings the app would ignore, periods without the Greek text, repeated headings, catch-all Smyth sections where a specific one exists, and out-of-range Smyth or Οικονόμου numbers.
 - **Drafting longer texts with an AI assistant:** If you draft a long speech or dialogue (e.g., 50–100 paragraphs) with an LLM before reviewing it yourself, process **one paragraph per pass** rather than large batches—batching multiple paragraphs causes models to abbreviate morphology lists or drop hidden evaluation blocks. Always run a quick spot-check on critical Smyth § citations and tricky idioms before packaging for students.
 
 ---
@@ -181,6 +183,12 @@ python build_studio.py
 
 # Run automated syntax, DOM ID, emoji, and parser checks (requires Python 3 + Node.js)
 python verify_studio.py
+
+# Check a notes file for ignored headings, catch-all Smyth sections and bad § numbers
+python check_notes.py path/to/my_text_notes.md
+
+# Rebuild the Οικονόμου paragraph table from ebooks.edu.gr (only if the e-book's pages change)
+python build_oikonomou_index.py
 ```
 
 ---
@@ -203,6 +211,7 @@ If your local `.md` notes incorporate excerpts from **copyrighted modern transla
    - *Privacy:* Your API key is stored **only in your own browser** (`localStorage`) and is sent only to Google. On a shared/lab computer, click **Remove key** when finished. Your translations are sent to Google for evaluation (see [Privacy & data protection](#privacy--data-protection)).
 3. **Read & request targeted help:**
    - Work one period at a time (use **Section context** or the **Full Text** tab anytime to see the wider paragraph).
+   - Choose the language of hints and feedback with **AI: EN / AI: ΕΛ** in the top bar.
    - **Click** a word (or **Shift + click** a phrase) and try **Level 1 · Hint** first; use **Level 2 · Full Analysis** whenever you want the complete verified grammar and LSJ notes.
 4. **Translate & revise:**
    - Draft your translation on the right (autosaved as you type) and click **Evaluate translation**.
@@ -240,6 +249,10 @@ AG-TranslAItion-Lab/
 ├── studio_template.html                   # Master single-file HTML/CSS/JS source template
 ├── build_studio.py                        # CLI builder for custom .md -> standalone .html packages
 ├── verify_studio.py                       # Automated validation & Node.js parser test suite
+├── check_notes.py                         # Format and citation checker for .md notes files
+├── build_oikonomou_index.py               # Rebuilds oikonomou_index.json from ebooks.edu.gr
+├── oikonomou_index.json                   # Οικονόμου paragraph -> chapter page + opening word (no book text)
+├── smyth_oikonomou.json                   # Smyth -> Οικονόμου concordance for morphology sections
 └── notes/
     └── sample_notes_template.md           # Lysias 12.1 sample template (Greek headings, reference translations)
 ```
@@ -251,7 +264,7 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
 
 The DOI above is Zenodo's **concept DOI**: it covers all releases and always resolves to the latest version. To cite a specific release, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.24939329) (v2.1.0: [10.5281/zenodo.24970969](https://doi.org/10.5281/zenodo.24970969); v2.0.0: [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230); v1.0.0: [10.5281/zenodo.24939330](https://doi.org/10.5281/zenodo.24939330)).
 
@@ -259,5 +272,5 @@ The DOI above is Zenodo's **concept DOI**: it covers all releases and always res
 Version 2.0 of the Ancient Greek TranslAItion Lab was realized by the author with AI coding assistance from **Google Gemini 4 Neon** and **Anthropic Claude Opus 5.5**. The author designed the pedagogical framework, directed and reviewed the work, and is responsible for the result. In line with common authorship policies (e.g. COPE), the AI systems are credited here as tools rather than listed as authors.
 
 ### License
-- **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
+- **Software code** (`studio_template.html`, `build_studio.py`, `verify_studio.py`, `check_notes.py`, `build_oikonomou_index.py`, `index.html`, `ag_translaition_lab_empty.html`): licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
 - **Documentation and sample templates** (`README.md`, `notes/sample_notes_template.md`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** (see [`LICENSE`](LICENSE)). The reference translations by N. Ch. Chourmouziadis and G. K. Ioannidis quoted in the sample template are short attributed quotations and are not covered by this license.

@@ -7,7 +7,7 @@ message: >-
   Neon and Anthropic Claude Opus 5.5 (see the AI assistance note in
   README.md); the AI systems are credited as tools, not as authors.
 type: software
-version: "2.1.0"
+version: "2.2.0"
 # Concept DOI: resolves to the latest version and covers all releases
 doi: "10.5281/zenodo.24939329"
 identifiers:
@@ -23,7 +23,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24970969"
     description: "Version 2.1.0"
-date-released: "2026-12-08"
+date-released: "2026-12-09"
 license:
   - MIT
   - CC-BY-4.0
