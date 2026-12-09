@@ -3049,10 +3049,10 @@ const AI_LANG = {
   en: {
     write: "Write every hint in English.",
     feedback: "Write all feedback (summary, strengths, hints, next_step) in crisp, direct academic English.",
-    morphExamples: `* **εἶναι**: Smyth §768
-* **παύσασθαι**: middle voice of a thematic verb (Smyth §383)
-* **τἀληθῆ**: crasis (Smyth §62)
-* **ἀνάβητε**: root second aorist (Smyth §687)`,
+    morphExamples: `* **εἶναι**: Smyth §768 · Οικονόμου §275
+* **παύσασθαι**: middle voice of a thematic verb (Smyth §383 · Οικονόμου §278)
+* **τἀληθῆ**: crasis (Smyth §62 · Οικονόμου §55)
+* **ἀνάβητε**: root second aorist (Smyth §687 · Οικονόμου §349)`,
     mainVerb: "main verb",
     coord: "coordinating conjunction",
     subord: "subordinating conjunction",
@@ -3068,10 +3068,10 @@ const AI_LANG = {
   el: {
     write: "Write every hint in Modern Greek, using the standard Greek school-grammar terminology (e.g. μέση φωνή, β΄ αόριστος, κράση, συνηρημένο ρήμα); keep Ancient Greek words as they are.",
     feedback: "Write all feedback (summary, strengths, hints, next_step) in clear, direct academic Modern Greek, using the standard Greek school-grammar terminology; keep Ancient Greek words and the JSON keys and enum values exactly as specified.",
-    morphExamples: `* **εἶναι**: Smyth §768
-* **παύσασθαι**: μέση φωνή θεματικού ρήματος (Smyth §383)
-* **τἀληθῆ**: κράση (Smyth §62)
-* **ἀνάβητε**: ριζικός β΄ αόριστος (Smyth §687)`,
+    morphExamples: `* **εἶναι**: Smyth §768 · Οικονόμου §275
+* **παύσασθαι**: μέση φωνή θεματικού ρήματος (Smyth §383 · Οικονόμου §278)
+* **τἀληθῆ**: κράση (Smyth §62 · Οικονόμου §55)
+* **ἀνάβητε**: ριζικός β΄ αόριστος (Smyth §687 · Οικονόμου §349)`,
     mainVerb: "κύριο ρήμα",
     coord: "παρατακτικός σύνδεσμος",
     subord: "υποτακτικός σύνδεσμος",
@@ -3092,7 +3092,7 @@ async function handleMorphLevel1() {
   const phrase = getSelectedPhraseText();
   const lang = feedbackLang();
   const L = AI_LANG[lang];
-  const cacheKey = `v9::${lang}::smyth::morphL1::${phrase || "__UNIT__"}`;
+  const cacheKey = `v10::${lang}::smyth::morphL1::${phrase || "__UNIT__"}`;
   const title = phrase
     ? `Morphology · Level 1 — Hint ("${phrase}")`
     : `Morphology · Level 1 — Hints (${unit.label})`;
@@ -3118,6 +3118,7 @@ STRICT RULES:
 4. Strictly ONE piece of information per bullet. Do not add a second bullet if the selected word has only one core morphological feature.
 5. NEVER provide a ready-made translation and NEVER give away the full morphological parsing.
 6. Use ONLY real Smyth paragraph numbers (always formatted as "Smyth §..."), preferring the exact Smyth numbers already present in the reference notes or in the index below.
+7. When the reference notes give an Οικονόμου paragraph (school grammar of Ancient Greek) for the same form, add it right after the Smyth reference, formatted as "Οικονόμου §..." (e.g. "Smyth §332 · Οικονόμου §78"). Copy Οικονόμου numbers ONLY from the reference notes; never guess them, and omit Οικονόμου when the notes give none.
 
 EXAMPLES OF IDEAL LEVEL 1 HINTS:
 ${L.morphExamples}
