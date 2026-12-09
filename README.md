@@ -264,7 +264,7 @@ AG-TranslAItion-Lab/
 ### How to Cite
 This repository includes a [`CITATION.cff`](CITATION.cff) file for automatic citation export on GitHub and Zenodo:
 
-> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.2.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
+> Chronopoulos, Stylianos (University of Ioannina; ORCID: [0009-0001-9153-3966](https://orcid.org/0009-0001-9153-3966)) (2026). *Ancient Greek TranslAItion Lab* (Version 2.2.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24939329
 
 The DOI above is Zenodo's **concept DOI**: it covers all releases and always resolves to the latest version. To cite a specific release, use its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.24939329) (v2.2.0: [10.5281/zenodo.25010050](https://doi.org/10.5281/zenodo.25010050); v2.1.0: [10.5281/zenodo.24970969](https://doi.org/10.5281/zenodo.24970969); v2.0.0: [10.5281/zenodo.24958230](https://doi.org/10.5281/zenodo.24958230); v1.0.0: [10.5281/zenodo.24939330](https://doi.org/10.5281/zenodo.24939330)).
 
