@@ -23,6 +23,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24970969"
     description: "Version 2.1.0"
+  - type: doi
+    value: "10.5281/zenodo.25010050"
+    description: "Version 2.2.0"
 date-released: "2026-12-09"
 license:
   - MIT
