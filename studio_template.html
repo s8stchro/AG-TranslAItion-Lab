@@ -2473,21 +2473,20 @@ function renderFeedback(fb) {
   const canProceed = isAcc || isGen;
   const hasNext = state.flatIdx < state.flatUnits.length - 1;
   const bannerCls = isAcc ? "accurate" : (isGen ? "generally_correct" : "needs_revision");
-  const bannerTitle = isAcc
-    ? "✓ Accurate Translation"
-    : (isGen ? "Generally Correct (can be refined for precision)" : "Needs Revision");
+  const FL = FEEDBACK_LABELS[feedbackLang()];
+  const bannerTitle = isAcc ? FL.accurate : (isGen ? FL.generallyCorrect : FL.needsRevision);
 
   const banner = document.createElement("div");
   banner.className = `feedback-banner ${bannerCls}`;
   banner.innerHTML = `
     <div class="feedback-banner-title">
       <span>${bannerTitle}</span>
-      ${canProceed && hasNext ? `<button class="btn btn-xs ${isAcc ? "btn-primary" : ""}" id="btnNextAfterSuccess">Next period →</button>` : ""}
+      ${canProceed && hasNext ? `<button class="btn btn-xs ${isAcc ? "btn-primary" : ""}" id="btnNextAfterSuccess">${FL.nextPeriod}</button>` : ""}
     </div>
     <div>${escapeHtml(fb.summary || "")}</div>
     ${fb.strengths && fb.strengths.length ? `
       <ul class="feedback-list">
-        ${fb.strengths.map(s => `<li><strong>Well done:</strong> ${escapeHtml(s)}</li>`).join("")}
+        ${fb.strengths.map(s => `<li><strong>${FL.wellDone}</strong> ${escapeHtml(s)}</li>`).join("")}
       </ul>
     ` : ""}
   `;
@@ -2503,7 +2502,7 @@ function renderFeedback(fb) {
       card.innerHTML = `
         <div class="issue-head">
           <span class="issue-phrase" lang="grc">${escapeHtml(iss.phrase_greek || "")}</span>
-          <span class="issue-type">${escapeHtml(iss.issue_type || "hint")}</span>
+          <span class="issue-type" lang="${feedbackLang()}">${escapeHtml(FL.types[(iss.issue_type || "").toLowerCase()] || iss.issue_type || FL.types.hint)}</span>
         </div>
         <div>${escapeHtml(iss.hint || "")}</div>
         ${iss.handbook_ref ? `<span class="ref-chip">${linkifySmythRefs(escapeHtml(iss.handbook_ref), true)}</span>` : ""}
@@ -2515,7 +2514,7 @@ function renderFeedback(fb) {
   if (fb.next_step && !isAcc) {
     const ns = document.createElement("div");
     ns.className = "next-step-box";
-    ns.innerHTML = `<strong>${isGen ? "For greater precision:" : "Next step:"}</strong> ${escapeHtml(fb.next_step)}`;
+    ns.innerHTML = `<strong>${isGen ? FL.precision : FL.nextStep}</strong> ${escapeHtml(fb.next_step)}`;
     container.appendChild(ns);
   }
 }
@@ -3048,6 +3047,8 @@ function handleSyntaxLevel2(forceFullParagraph = false) {
 const AI_LANG = {
   en: {
     write: "Write every hint in English.",
+    hintExample: "Check the exact meaning of this verb.",
+    outputRule: "OUTPUT LANGUAGE: write summary, strengths, every hint and next_step in English.",
     feedback: "Write all feedback (summary, strengths, hints, next_step) in crisp, direct academic English.",
     morphExamples: `* **εἶναι**: Smyth §768 · Οικονόμου §275
 * **παύσασθαι**: middle voice of a thematic verb (Smyth §383 · Οικονόμου §278)
@@ -3066,6 +3067,8 @@ const AI_LANG = {
 * **ὥστε**: subordinating conjunction · connects to *εἴργασται* · Smyth §2274`
   },
   el: {
+    hintExample: "Έλεγξε την ακριβή σημασία αυτού του ρήματος.",
+    outputRule: "OUTPUT LANGUAGE — MANDATORY: write summary, strengths, every hint and next_step in Modern Greek (νέα ελληνικά), whatever the language of these instructions or of earlier feedback. Only phrase_greek stays in Ancient Greek; JSON keys and enum values stay exactly as specified.",
     write: "Write every hint in Modern Greek, using the standard Greek school-grammar terminology (e.g. μέση φωνή, β΄ αόριστος, κράση, συνηρημένο ρήμα); keep Ancient Greek words as they are.",
     feedback: "Write all feedback (summary, strengths, hints, next_step) in clear, direct academic Modern Greek, using the standard Greek school-grammar terminology; keep Ancient Greek words and the JSON keys and enum values exactly as specified.",
     morphExamples: `* **εἶναι**: Smyth §768 · Οικονόμου §275
@@ -3215,11 +3218,38 @@ function unitPromptLabel(unit) {
 function fenceStudentText(t) {
   return asText(t).replace(/<\/?\s*(student_translation|previous_attempts?|active_period|section_context|reference_notes|morphology|syntax|vocabulary|realia|hidden_criteria|work)\b[^>]*>/gi, "[tag removed]");
 }
-const EVAL_PROMPT_VERSION = "eval-v12";
+const EVAL_PROMPT_VERSION = "eval-v13";
 
 // Enforced by the API (Gemini responseSchema, OpenAPI subset). propertyOrdering keeps the hidden
 // lexical_check audit before status, so the status is decided after the audit. The prompt repeats
 // the shape compactly for models that refuse a schema (see geminiPlainOnly).
+// Labels of the feedback cards, following the AI language switch (status keys stay in English).
+const FEEDBACK_LABELS = {
+  en: {
+    accurate: "✓ Accurate Translation", generallyCorrect: "Generally Correct (can be refined for precision)",
+    needsRevision: "Needs Revision", nextPeriod: "Next period →", wellDone: "Well done:",
+    nextStep: "Next step:", precision: "For greater precision:",
+    types: { morphology: "morphology", syntax: "syntax", vocabulary: "vocabulary", omission: "omission", style: "style", hint: "hint" }
+  },
+  el: {
+    accurate: "✓ Ακριβής απόδοση", generallyCorrect: "Γενικά σωστή (μπορεί να γίνει πιο ακριβής)",
+    needsRevision: "Χρειάζεται αναθεώρηση", nextPeriod: "Επόμενη περίοδος →", wellDone: "Σωστά:",
+    nextStep: "Επόμενο βήμα:", precision: "Για μεγαλύτερη ακρίβεια:",
+    types: { morphology: "μορφολογία", syntax: "σύνταξη", vocabulary: "λεξιλόγιο", omission: "παράλειψη", style: "ύφος", hint: "υπόδειξη" }
+  }
+};
+
+// The schema descriptions repeat the output language for the free-text fields.
+function evalResponseSchema(lang) {
+  const s = JSON.parse(JSON.stringify(EVAL_RESPONSE_SCHEMA));
+  const inLang = lang === "el" ? " Write it in Modern Greek." : " Write it in English.";
+  s.properties.summary.description += inLang;
+  s.properties.strengths.description += inLang;
+  s.properties.issues.items.properties.hint.description += inLang;
+  s.properties.next_step.description += inLang;
+  return s;
+}
+
 const EVAL_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -3348,7 +3378,7 @@ STRICT PEDAGOGICAL RULES:
 1. Evaluate EXCLUSIVELY the active period/clause (the rest of the section is provided ONLY as context so you know what pronouns/conjunctions refer to — NEVER ask the student to translate other periods).
 2. DO NOT use salutations or filler openers (no "Dear student", "Great job!", etc.) — write concisely, directly, and academically.
 3. STRICTLY FORBIDDEN to supply a ready-made translation of the period, a whole clause, or even a tricky phrase. Never write "should be translated as '...'" or "means '...'".
-4. Every item in the issues array must be ultra-concise (1 short sentence, ideally <= 10–12 words) containing STRICTLY ONE observation. Point strictly to what needs reconsideration WITHOUT giving away the target meaning or synonyms (e.g., write "Check the exact meaning of this verb." instead of "Check whether the verb means 'order' or 'encourage/advise'."). If the same phrase has two distinct problems, create two separate issue items.
+4. Every item in the issues array must be ultra-concise (1 short sentence, ideally <= 10–12 words) containing STRICTLY ONE observation. Point strictly to what needs reconsideration WITHOUT giving away the target meaning or synonyms (e.g., write "${AI_LANG[feedbackLang()].hintExample}" instead of "Check whether the verb means 'order' or 'encourage/advise'."). If the same phrase has two distinct problems, create two separate issue items.
 5. ${useNotesForEval ? `Use the philological notes${useHiddenRubric ? " and hidden evaluation criteria" : ""} as a scholarly anchor and minimum guide — NOT as an exhaustive checklist. ` : ""}BEFORE deciding status, you MUST complete the hidden lexical_check array, auditing every semantically loaded unit of the Greek period one by one (verbs, participles, infinitives, key nouns/adjectives/adverbs, pronouns, prepositions, conjunctions, and particles — skip plain definite articles unless semantically or possessively loaded). For each unit, check exact lexical meaning, stylistic register, tense/aspect, voice, mood, case, and logical relation (e.g., coordinating "and" vs. adversative "but"). Mark as "ok" any natural idiomatic paraphrase or syntactic recasting in the target language that preserves full meaning and nuance. DO NOT flag an omission or case error when a pronoun or object shifts grammatical case naturally due to the target-language verb the student chose (e.g., Greek dative μοι rendered as accusative/direct object "me" with the chosen verb IS present, not omitted; if the verb meaning itself is inaccurate, comment ONLY on the verb and do not add a secondary issue for the pronoun). Rate each entry:
    - "ok": accurate rendering (including valid idiomatic paraphrases and natural target-language case adaptations),
    - "minor": subtle imprecision of nuance or register (e.g., slightly off verb register, shifted conjunction like "but" instead of "and", minor loss of tense/aspect or particle nuance),
@@ -3366,7 +3396,9 @@ SMYTH (Morphology):
 ${SMYTH_MORPH_INDEX}
 
 SMYTH (Syntax):
-${SMYTH_SYNTAX_INDEX}`;
+${SMYTH_SYNTAX_INDEX}
+
+${AI_LANG[feedbackLang()].outputRule}`;
 
     // Every block is wrapped in its own tag so the model can tell the period, the context, the notes,
     // the hidden criteria and the student's text apart (and never mistakes hidden material for showable notes).
@@ -3387,10 +3419,11 @@ ${SMYTH_SYNTAX_INDEX}`;
       + (sec.units.length > 1 ? tagBlock("section_context", sec.originalText, ' note="for reference only; do not ask the student to translate the rest"') : "")
       + notesBlock
       + tagBlock("previous_attempts", prevAttemptsText)
-      + `<student_translation>\n${fenceStudentText(translation)}\n</student_translation>`;
+      + `<student_translation>\n${fenceStudentText(translation)}\n</student_translation>`
+      + `\n\n${AI_LANG[feedbackLang()].outputRule}`;
 
     const model = getActiveModel();
-    const raw = await callGemini({ systemInstruction, userPrompt, expectJson: true, responseSchema: EVAL_RESPONSE_SCHEMA });
+    const raw = await callGemini({ systemInstruction, userPrompt, expectJson: true, responseSchema: evalResponseSchema(feedbackLang()) });
     const parsedFb = parseJsonSafely(raw);
     const lexChecks = sanitizeLexicalCheck(parsedFb && parsedFb.lexical_check);
     const fb = sanitizeFeedback(parsedFb);
@@ -3812,6 +3845,8 @@ function init() {
   document.getElementById("btnFeedbackLang").addEventListener("click", () => {
     state.settings.feedbackLang = feedbackLang() === "el" ? "en" : "el";
     saveSettings(); // also relabels the button
+    const cur = currentEntry();
+    if (cur) renderFeedback(getUnitProgress(cur.unit.unitId).lastFeedback);
   });
   document.getElementById("btnExportModal").addEventListener("click", () => openModal("exportModal"));
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
