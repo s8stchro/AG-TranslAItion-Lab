@@ -1488,7 +1488,10 @@ const NOTE_HEADING_RULES = [
   ["vocab",     ["vocab", "lexic", "semantic", "λεξιλόγ", "σημασιολογ"], 4],
   ["paradigms", ["paradigm", "inflect", "παραδείγμ", "κλίση", "κλίσης"], 5],
   ["realia",    ["realia", "historic", "cultur", "commentary", "πραγματολογ", "ιστορικ"], 0],
-  ["rubric",    ["evaluat", "rubric", "criteria", "grading", "κριτήρι", "αξιολόγησ"], 0],
+  // Reference translations under their own heading count as hidden criteria too: they reach the model
+  // only through the rubric and are stripped from answer-free student packages.
+  ["rubric",    ["evaluat", "rubric", "criteria", "grading", "κριτήρι", "αξιολόγησ",
+                 "reference transl", "indicative transl", "ενδεικτικές μεταφράσ", "ενδεικτική μετάφρασ"], 0],
   ["stageCue",  ["stage cue", "procedural", "διαδικαστ", "σκηνικ"], 0]
 ];
 
@@ -1538,9 +1541,17 @@ function parseH4Sections(periodBody) {
     let content = (parts[i + 1] || "").trim();
     content = content.replace(/\n+---\s*$/, "").trim();
     const field = classifyNoteHeading(heading, false);
-    if (field) sec[field] = content;
+    if (field) setNoteField(sec, field, (parts[i] || "").trim(), content);
   }
   return sec;
+}
+
+// Several headings can map to the hidden rubric (e.g. "Reference translations" + "Evaluation criteria"):
+// merge them under their own headings instead of letting the last one overwrite the others.
+function setNoteField(sec, field, heading, content) {
+  if (field !== "rubric") { sec[field] = content; return; }
+  const block = `* **${heading}**:\n` + content.split("\n").map(l => l.trim() ? "  " + l : l).join("\n");
+  sec.rubric = sec.rubric ? `${sec.rubric}\n${block}` : block;
 }
 
 function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
@@ -1640,7 +1651,7 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
         const h = (subParts[j] || "").trim().toLowerCase();
         const c = (subParts[j + 1] || "").trim().replace(/\n+---\s*$/, "").trim();
         const field = classifyNoteHeading(h, true);
-        if (field && field !== "stageCue") sec[field] = c;
+        if (field && field !== "stageCue") setNoteField(sec, field, (subParts[j] || "").trim(), c);
       }
       const uText = (sec.orig || "").trim();
       if (uText) {
@@ -2813,7 +2824,21 @@ function exportStandaloneHtmlForWork(work, { stripRubrics = false } = {}) {
 }
 
 // === GEMINI API CALLER ===
-async function callGemini({ systemInstruction, userPrompt, expectJson = false }) {
+// Models that rejected the optional settings below (thinking level, response schema) with HTTP 400:
+// they are retried once without them and then called plainly for the rest of the session.
+const geminiPlainOnly = new Set();
+
+// Low thinking for short hints. Parameter names differ by generation; unknown models get the
+// Gemini 3+ form, and a model that refuses it falls back through geminiPlainOnly.
+function lightThinkingConfig(model) {
+  const m = model.toLowerCase();
+  if (/gemini-(1\.|2\.0)/.test(m)) return null;            // no thinking at all
+  if (/gemini-2\.5-pro/.test(m)) return { thinkingBudget: 128 }; // cannot be switched off
+  if (/gemini-2\.5/.test(m)) return { thinkingBudget: 0 };
+  return { thinkingLevel: "low" };
+}
+
+async function callGemini({ systemInstruction, userPrompt, expectJson = false, responseSchema = null, lightThinking = false }) {
   const apiKey = (state.settings.apiKey || "").trim();
   if (!apiKey) {
     openModal("apiModal");
@@ -2823,22 +2848,35 @@ async function callGemini({ systemInstruction, userPrompt, expectJson = false })
   // Key goes in a header, never in the URL (URLs end up in proxy/server logs)
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-  const payload = {
-    systemInstruction: { parts: [{ text: systemInstruction }] },
-    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-    generationConfig: {
-      temperature: 0.25,
-      ...(expectJson ? { responseMimeType: "application/json" } : {})
-    }
+  const buildPayload = (withOptional) => {
+    const thinkingConfig = withOptional && lightThinking ? lightThinkingConfig(model) : null;
+    return {
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: {
+        temperature: 0.25,
+        ...(expectJson ? { responseMimeType: "application/json" } : {}),
+        ...(expectJson && withOptional && responseSchema ? { responseSchema } : {}),
+        ...(thinkingConfig ? { thinkingConfig } : {})
+      }
+    };
+  };
+  const send = async (payload) => {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify(payload)
+    });
+    return { resp, data: await resp.json().catch(() => ({})) };
   };
 
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify(payload)
-  });
+  const wantsOptional = (lightThinking || (expectJson && responseSchema)) && !geminiPlainOnly.has(model);
+  let { resp, data } = await send(buildPayload(wantsOptional));
+  if (wantsOptional && resp.status === 400 && !/API key/i.test(data?.error?.message || "")) {
+    geminiPlainOnly.add(model);
+    ({ resp, data } = await send(buildPayload(false)));
+  }
 
-  const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     const msg = data?.error?.message || `HTTP ${resp.status}`;
     if (resp.status === 400 && /API key/i.test(msg)) {
@@ -2850,7 +2888,7 @@ async function callGemini({ systemInstruction, userPrompt, expectJson = false })
     throw new Error(`Gemini API Error: ${msg}`);
   }
 
-  const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  const text = data?.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("") || "";
   if (!text) throw new Error("Gemini returned an empty response. Please try again.");
   return text;
 }
@@ -2975,7 +3013,7 @@ async function handleMorphLevel1() {
   const { sec, unit } = currentEntry();
   const prog = getUnitProgress(unit.unitId);
   const phrase = getSelectedPhraseText();
-  const cacheKey = `v8::en::smyth::morphL1::${phrase || "__UNIT__"}`;
+  const cacheKey = `v9::en::smyth::morphL1::${phrase || "__UNIT__"}`;
   const title = phrase
     ? `Morphology · Level 1 — Hint ("${phrase}")`
     : `Morphology · Level 1 — Hints (${unit.label})`;
@@ -3015,7 +3053,7 @@ ${SMYTH_MORPH_INDEX}`;
       ? `Work: ${state.activeWork.plainTitle}\n${unitPromptLabel(unit)}:\n${unit.text}\nSelected: "${phrase}"\n\nReference notes (DO NOT copy verbatim):\n${relevantMorph}\n${unit.paradigmsMd ? "\nParadigms:\n" + unit.paradigmsMd : ""}\n\nGive 1 very simple hint (or a bare "Smyth §..." reference) for each selected word that needs help.`
       : `Work: ${state.activeWork.plainTitle}\n${unitPromptLabel(unit)}:\n${unit.text}\n\nReference notes (DO NOT copy verbatim):\n${unit.morphologyMd}\n${unit.paradigmsMd ? "\nParadigms:\n" + unit.paradigmsMd : ""}\n\nSelect only the 2–4 genuinely challenging forms in this period and give 1 terse hint or bare reference ("Smyth §...") for each.`;
 
-    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false });
+    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false, lightThinking: true });
     const html = renderMarkdownLite(reply) +
       `<div class="help-subblock" style="font-size:0.8rem; color:var(--ink-soft);">Want the complete morphological analysis? Click <strong>Level 2 · Full Analysis</strong>.</div>`;
     prog.helpUsed.morphL1 = (prog.helpUsed.morphL1 || 0) + 1;
@@ -3031,7 +3069,7 @@ async function handleSyntaxLevel1() {
   const { sec, unit } = currentEntry();
   const prog = getUnitProgress(unit.unitId);
   const phrase = getSelectedPhraseText();
-  const cacheKey = `v8::en::smyth::syntaxL1::${phrase || "__UNIT__"}`;
+  const cacheKey = `v9::en::smyth::syntaxL1::${phrase || "__UNIT__"}`;
   const title = phrase
     ? `Syntax · Level 1 — Hint ("${phrase}")`
     : `Syntax · Level 1 — Hints (${unit.label})`;
@@ -3067,8 +3105,8 @@ EXAMPLES OF IDEAL LEVEL 1 HINTS:
 * **καίτοι**: coordinating conjunction
 * **τινες**: connects to *εἶεν*
 * **τῆς κατηγορίας**: connects to *ἄρξασθαι* · Smyth §1345
-* **λέγοντι**: connects to *παύσασθαι* · Smyth §2088
-* **ὥστε**: subordinating conjunction · connects to *εἴργασται* · Smyth §2249
+* **λέγοντι**: connects to *παύσασθαι* · Smyth §2098
+* **ὥστε**: subordinating conjunction · connects to *εἴργασται* · Smyth §2274
 
 SMYTH INDEX (SYNTAX):
 ${SMYTH_SYNTAX_INDEX}`;
@@ -3077,7 +3115,7 @@ ${SMYTH_SYNTAX_INDEX}`;
       ? `Work: ${state.activeWork.plainTitle}\n${unitPromptLabel(unit)}:\n${unit.text}\n(Section context ${sec.shortLabel}: ${sec.originalText})\nSelected: "${phrase}"\n\nReference syntax notes (DO NOT reveal syntactic roles):\n${relevantSyntax}\n\nGive 1 terse dependency hint ("main verb", "coordinating conjunction", "subordinating conjunction · connects to ...", or "connects to ..." + Smyth § only when a specific rule applies).`
       : `Work: ${state.activeWork.plainTitle}\n${unitPromptLabel(unit)}:\n${unit.text}\n(Section context ${sec.shortLabel}: ${sec.originalText})\n\nReference syntax notes (DO NOT reveal syntactic roles):\n${unit.syntaxMd}\n\nShow only the main verb ("main verb") and 2–3 key attachments ("connects to ..." + Smyth § only when a specific rule applies) for this period.`;
 
-    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false });
+    const reply = await callGemini({ systemInstruction, userPrompt, expectJson: false, lightThinking: true });
     const html = renderMarkdownLite(reply) +
       `<div class="help-subblock" style="font-size:0.8rem; color:var(--ink-soft);">Want the complete syntactic analysis? Click <strong>Level 2 · Full Analysis</strong>.</div>`;
     prog.helpUsed.syntaxL1 = (prog.helpUsed.syntaxL1 || 0) + 1;
@@ -3103,7 +3141,50 @@ function unitPromptLabel(unit) {
 function fenceStudentText(t) {
   return asText(t).replace(/<\/?\s*(student_translation|previous_attempt)[^>]*>/gi, "[tag removed]");
 }
-const EVAL_PROMPT_VERSION = "eval-v10";
+const EVAL_PROMPT_VERSION = "eval-v11";
+
+// Enforced by the API (Gemini responseSchema, OpenAPI subset). propertyOrdering keeps the hidden
+// lexical_check audit before status, so the status is decided after the audit. The prompt repeats
+// the shape compactly for models that refuse a schema (see geminiPlainOnly).
+const EVAL_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    lexical_check: {
+      type: "ARRAY",
+      description: "Internal audit of every semantically loaded unit of the active period (skip plain articles). Never shown to the student.",
+      items: {
+        type: "OBJECT",
+        properties: {
+          greek: { type: "STRING", description: "Greek word or phrase" },
+          student: { type: "STRING", description: "The student's rendering, or 'omitted'" },
+          verdict: { type: "STRING", enum: ["ok", "minor", "error"] }
+        },
+        required: ["greek", "student", "verdict"],
+        propertyOrdering: ["greek", "student", "verdict"]
+      }
+    },
+    status: { type: "STRING", enum: ["accurate", "generally_correct", "needs_revision"] },
+    summary: { type: "STRING", description: "One concise sentence." },
+    strengths: { type: "ARRAY", items: { type: "STRING" }, description: "1–2 elements rendered accurately." },
+    issues: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          phrase_greek: { type: "STRING" },
+          issue_type: { type: "STRING", enum: ["morphology", "syntax", "vocabulary", "omission", "style"] },
+          hint: { type: "STRING", description: "At most 12 words; no ready translation or target synonyms." },
+          handbook_ref: { type: "STRING", description: "Empty by default; 'Smyth §…' only for a specific morphology/syntax rule." }
+        },
+        required: ["phrase_greek", "issue_type", "hint", "handbook_ref"],
+        propertyOrdering: ["phrase_greek", "issue_type", "hint", "handbook_ref"]
+      }
+    },
+    next_step: { type: "STRING", description: "One brief pointer; empty if accurate or self-explanatory." }
+  },
+  required: ["lexical_check", "status", "summary", "strengths", "issues", "next_step"],
+  propertyOrdering: ["lexical_check", "status", "summary", "strengths", "issues", "next_step"]
+};
 const STATUS_RANK = { accurate: 0, generally_correct: 1, needs_revision: 2 };
 const RANK_STATUS = ["accurate", "generally_correct", "needs_revision"];
 
@@ -3204,28 +3285,8 @@ STRICT PEDAGOGICAL RULES:
    - "needs_revision" (Needs revision): at least one "error" in lexical_check (substantive error of syntax, morphology, tense/mood, core meaning, or omission of a key element). Report every "error" (and any "minor") in issues.${useHiddenRubric ? "\n7. Indicative reference translations (if provided in the hidden evaluation criteria) are EXCLUSIVELY an indicative semantic guide and NOT the only correct renderings. Never require wording match with them, and NEVER quote, copy, or reveal their contents to the student." : ""}
 ${useHiddenRubric ? "8" : "7"}. Leave handbook_ref EMPTY ("") by default. Fill it with "Smyth §..." ONLY when issue_type is "morphology" or "syntax" AND a specific, genuinely helpful Smyth rule directly explains the error (e.g., participle type, subjunctive/optative usage, special case government, indirect discourse). NEVER attach Smyth § to vocabulary/style issues, omissions, or elementary pronouns/cases${useNotesForEval ? ", and never copy a Smyth § mechanically from the notes if it refers to a different grammatical feature" : ""}.
 
-Return STRICTLY valid JSON with this exact schema (with lexical_check FIRST, strictly before status — lexical_check is an internal audit and is never shown to the student):
-{
-  "lexical_check": [
-    {
-      "greek": "key Greek word, verb, participle, conjunction, or semantic phrase (skip plain articles)",
-      "student": "how the student rendered it (or 'omitted')",
-      "verdict": "ok" | "minor" | "error"
-    }
-  ],
-  "status": "accurate" | "generally_correct" | "needs_revision",
-  "summary": "1 concise sentence summarizing the overall assessment.",
-  "strengths": ["Brief mention of 1–2 elements rendered accurately."],
-  "issues": [
-    {
-      "phrase_greek": "The specific Ancient Greek phrase needing attention",
-      "issue_type": "morphology" | "syntax" | "vocabulary" | "omission" | "style",
-      "hint": "Ultra-concise hint or question (<= 12 words) WITHOUT a ready translation or target synonyms.",
-      "handbook_ref": "empty \"\" by default · Smyth §... ONLY for a specific morphology/syntax rule"
-    }
-  ],
-  "next_step": "1 brief pointer for the next revision (empty if status == accurate or if issues are self-explanatory)."
-}
+Return JSON with these fields, in this order:
+lexical_check (internal audit, never shown to the student: [{greek, student ("omitted" if missing), verdict: ok|minor|error}]) → status (accurate|generally_correct|needs_revision) → summary (1 sentence) → strengths (1–2 short items) → issues ([{phrase_greek, issue_type: morphology|syntax|vocabulary|omission|style, hint (<= 12 words, no ready translation or target synonyms), handbook_ref ("" by default)}]) → next_step (1 brief pointer; "" if accurate or the issues are self-explanatory).
 
 SMYTH (Morphology):
 ${SMYTH_MORPH_INDEX}
@@ -3258,7 +3319,7 @@ ${fenceStudentText(translation)}
 </student_translation>`;
 
     const model = getActiveModel();
-    const raw = await callGemini({ systemInstruction, userPrompt, expectJson: true });
+    const raw = await callGemini({ systemInstruction, userPrompt, expectJson: true, responseSchema: EVAL_RESPONSE_SCHEMA });
     const parsedFb = parseJsonSafely(raw);
     const lexChecks = sanitizeLexicalCheck(parsedFb && parsedFb.lexical_check);
     const fb = sanitizeFeedback(parsedFb);
