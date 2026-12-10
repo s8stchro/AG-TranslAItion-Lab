@@ -629,6 +629,12 @@
     color: var(--ink-muted);
     text-transform: uppercase;
   }
+  .ai-disclaimer {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
   .next-step-box {
     padding: 10px 12px;
     border-radius: var(--radius-sm);
@@ -1153,6 +1159,7 @@
           <li>Paste it below. Your key is stored <strong>only in this browser</strong> and is sent only to Google. Use <em>Remove key</em> on shared computers.</li>
         </ol>
         <p style="margin:6px 0 0;"><strong>Privacy:</strong> when you request a Level 1 hint or an evaluation, the Greek period, the instructor's notes and <strong>your translation are sent to Google's Gemini API</strong>. On the free tier Google may use this content to improve its services. Do not type personal data into the translation box. Level 2 analysis and exports never contact Gemini.</p>
+        <p style="margin:6px 0 0;"><strong>Accuracy:</strong> Level 1 hints and translation evaluations are written by the selected AI model on the basis of the uploaded notes. They may contain mistakes, so check them against the notes and a grammar before relying on them. Level 2 analysis shows the notes themselves.</p>
       </div>
 
       <div class="field-group">
@@ -2517,6 +2524,17 @@ function renderFeedback(fb) {
     ns.innerHTML = `<strong>${isGen ? FL.precision : FL.nextStep}</strong> ${escapeHtml(fb.next_step)}`;
     container.appendChild(ns);
   }
+
+  container.appendChild(aiDisclaimerEl());
+}
+
+// Note under every AI-written hint or evaluation, in the AI output language.
+function aiDisclaimerEl() {
+  const note = document.createElement("div");
+  note.className = "ai-disclaimer";
+  note.lang = feedbackLang();
+  note.textContent = FEEDBACK_LABELS[feedbackLang()].disclaimer;
+  return note;
 }
 
 function renderHistory(prog) {
@@ -2940,7 +2958,9 @@ function parseJsonSafely(text) {
 function showHelpPanel(title, htmlContent, opts = {}) {
   const panel = document.getElementById("helpOutput");
   document.getElementById("helpOutputTitle").textContent = title;
-  document.getElementById("helpOutputBody").innerHTML = linkifySmythRefs(htmlContent, !!opts.allowBareSmyth);
+  const body = document.getElementById("helpOutputBody");
+  body.innerHTML = linkifySmythRefs(htmlContent, !!opts.allowBareSmyth);
+  if (opts.ai) body.appendChild(aiDisclaimerEl());
   panel.classList.remove("hidden");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -3101,7 +3121,7 @@ async function handleMorphLevel1() {
     : `Morphology · Level 1 — Hints (${unit.label})`;
 
   if (prog.cachedHints[cacheKey]) {
-    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true, ai: true });
     return;
   }
 
@@ -3139,7 +3159,7 @@ ${SMYTH_MORPH_INDEX}`;
     prog.helpUsed.morphL1 = (prog.helpUsed.morphL1 || 0) + 1;
     prog.cachedHints[cacheKey] = html;
     saveProgress();
-    showHelpPanel(title, html, { allowBareSmyth: true });
+    showHelpPanel(title, html, { allowBareSmyth: true, ai: true });
   } catch (err) {
     showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
   }
@@ -3157,7 +3177,7 @@ async function handleSyntaxLevel1() {
     : `Syntax · Level 1 — Hints (${unit.label})`;
 
   if (prog.cachedHints[cacheKey]) {
-    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true, ai: true });
     return;
   }
 
@@ -3198,7 +3218,7 @@ ${SMYTH_SYNTAX_INDEX}`;
     prog.helpUsed.syntaxL1 = (prog.helpUsed.syntaxL1 || 0) + 1;
     prog.cachedHints[cacheKey] = html;
     saveProgress();
-    showHelpPanel(title, html, { allowBareSmyth: true });
+    showHelpPanel(title, html, { allowBareSmyth: true, ai: true });
   } catch (err) {
     showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
   }
@@ -3229,12 +3249,14 @@ const FEEDBACK_LABELS = {
     accurate: "✓ Accurate Translation", generallyCorrect: "Generally Correct (can be refined for precision)",
     needsRevision: "Needs Revision", nextPeriod: "Next period →", wellDone: "Well done:",
     nextStep: "Next step:", precision: "For greater precision:",
+    disclaimer: "Written by the selected AI model on the basis of the uploaded notes. It may contain mistakes: check it against the notes and a grammar.",
     types: { morphology: "morphology", syntax: "syntax", vocabulary: "vocabulary", omission: "omission", style: "style", hint: "hint" }
   },
   el: {
     accurate: "✓ Ακριβής απόδοση", generallyCorrect: "Γενικά σωστή (μπορεί να γίνει πιο ακριβής)",
     needsRevision: "Χρειάζεται αναθεώρηση", nextPeriod: "Επόμενη περίοδος →", wellDone: "Σωστά:",
     nextStep: "Επόμενο βήμα:", precision: "Για μεγαλύτερη ακρίβεια:",
+    disclaimer: "Γράφτηκε από το επιλεγμένο μοντέλο τεχνητής νοημοσύνης με βάση τις σημειώσεις που φορτώθηκαν. Μπορεί να περιέχει λάθη: έλεγξέ το με τις σημειώσεις και με μια γραμματική.",
     types: { morphology: "μορφολογία", syntax: "σύνταξη", vocabulary: "λεξιλόγιο", omission: "παράλειψη", style: "ύφος", hint: "υπόδειξη" }
   }
 };
