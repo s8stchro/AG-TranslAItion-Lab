@@ -629,6 +629,14 @@
     color: var(--ink-muted);
     text-transform: uppercase;
   }
+  .src-link {
+    margin-left: 6px;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .src-link:hover { color: var(--ink); text-decoration: underline; }
   .ai-disclaimer {
     margin-top: 10px;
     font-size: 0.75rem;
@@ -1419,7 +1427,7 @@ function parseMorphologyItems(morphMd) {
       const tokenKeys = Array.from(new Set(
         expanded.split(/[\s,;·.…\-–—\/]+/).map(normGreek).filter(Boolean)
       ));
-      items.push({ word, desc, keys, tokenKeys });
+      items.push({ word, desc, keys, tokenKeys, line: lineS });
     }
   }
   return items;
@@ -1642,6 +1650,7 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
 
         units.push({
           unitId: `${secId}::${uIdx}`,
+          srcHeading: pHeading,
           textHash: hashString(normGreek(uText)),
           verse: parseVerseRange(pHeading),
           index: uIdx,
@@ -1701,6 +1710,7 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
       id: secId,
       shortLabel,
       title,
+      srcHeading: title,
       isVerse: isVerseSection,
       // Verse keeps its lineation (units always start on a new verse); prose periods run on.
       originalText: isVerseSection ? units.map(u => u.text).join("\n") : allOrigTexts.join(" "),
@@ -1721,6 +1731,9 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
 
   const slug = slugifyTitle(plainTitle);
   const workId = `${slug}_${hashString(plainTitle).slice(0, 5)}`;
+  const srcLines = raw.split(/\r?\n/);
+  const leading = (mdText || "").replace(/^\uFEFF/, "").match(/^\s*/)[0];
+  assignSourceRanges(sections, srcLines);
 
   return {
     id: workId,
@@ -1730,9 +1743,74 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
     editionPlain,
     slug,
     rawMd: raw,
+    srcLines,
+    srcLineOffset: (leading.match(/\n/g) || []).length, // lines lost to trim() before the # title
     sections,
     totalPeriods: sections.reduce((acc, s) => acc + s.units.length, 0),
     smythCount: (raw.match(/Smyth\s+§§?\s*\d+/gi) || []).length
+  };
+}
+
+// Line ranges (0-based, end exclusive) of every section and unit in the source Markdown, found by
+// walking the ## and ### headings in order. Used only for the "open in VS Code" links of Level 2.
+function assignSourceRanges(sections, srcLines) {
+  const headingAt = (level, text, from) => {
+    const want = `${"#".repeat(level)} ${text}`.trim();
+    for (let i = from; i < srcLines.length; i++) {
+      if (srcLines[i].trim() === want) return i;
+    }
+    return -1;
+  };
+  let cursor = 0;
+  sections.forEach((sec, si) => {
+    const s = headingAt(2, sec.srcHeading, cursor);
+    if (s === -1) return;
+    const nextSec = sections[si + 1] ? headingAt(2, sections[si + 1].srcHeading, s + 1) : -1;
+    const end = nextSec === -1 ? srcLines.length : nextSec;
+    sec.srcRange = { start: s, end };
+    let uCursor = s;
+    sec.units.forEach((u) => {
+      const us = u.srcHeading ? headingAt(3, u.srcHeading, uCursor) : -1;
+      if (us === -1 || us >= end) { u.srcRange = { start: s, end }; return; }
+      let ue = end;
+      for (let i = us + 1; i < end; i++) {
+        if (/^#{2,3}\s/.test(srcLines[i])) { ue = i; break; }
+      }
+      u.srcRange = { start: us, end: ue };
+      uCursor = ue;
+    });
+    cursor = end;
+  });
+}
+
+// "Open in VS Code" target for a notes line, or "" when no local path is set for the active text.
+function notesPathForWork(work) {
+  return (work && (state.settings.notesPaths || {})[work.id]) || "";
+}
+
+function vscodeLineUrl(path, lineNo) {
+  const p = path.trim().replace(/\\/g, "/").replace(/^\/?/, "/");
+  return `vscode://file${encodeURI(p)}:${lineNo}`;
+}
+
+// Finds the 1-based line of a notes line inside a range, searching forward from cursor.from so that
+// repeated identical bullets (e.g. two «δὲ» entries) map to successive lines.
+function makeSourceLocator(range) {
+  const work = state.activeWork;
+  const path = notesPathForWork(work);
+  if (!path || !range || !work || !work.srcLines) return null;
+  let from = range.start;
+  return (line) => {
+    const want = (line || "").trim();
+    if (!want) return null;
+    for (let i = from; i < range.end; i++) {
+      if (work.srcLines[i].trim() === want) {
+        from = i + 1;
+        const n = i + 1 + (work.srcLineOffset || 0);
+        return `<a class="src-link" href="${escapeHtml(vscodeLineUrl(path, n))}" title="Open line ${n} of the notes in VS Code">↗ ${n}</a>`;
+      }
+    }
+    return null;
   };
 }
 
@@ -2084,7 +2162,7 @@ function getActiveModel() {
 }
 
 // === MARKDOWN LITE RENDERER ===
-function renderMarkdownLite(md) {
+function renderMarkdownLite(md, locate = null) {
   if (!md) return "";
   const lines = md.split(/\r?\n/);
   let html = "";
@@ -2113,7 +2191,8 @@ function renderMarkdownLite(md) {
         html += "<ul>";
         openLists.push(indent);
       }
-      html += `<li>${formatInline(content)}</li>`;
+      const link = locate && indent === 0 ? locate(rawLine) : null;
+      html += `<li>${formatInline(content)}${link || ""}</li>`;
     } else {
       while (openLists.length > 0) {
         html += "</ul>";
@@ -2738,6 +2817,7 @@ function renderWorksModal() {
           ${w.sections.length} ${w.sections.length === 1 ? "section" : "sections"} · ${w.totalPeriods} ${w.totalPeriods === 1 ? "period" : "periods"} · Progress: <strong>${done}/${w.totalPeriods}</strong>
           ${w.isEmbedded ? " · <em>embedded</em>" : " · <em>uploaded</em>"}
           ${w.editionMd ? `<br>Edition: ${formatTitleHtml(w.editionMd)}` : ""}
+          ${notesPathForWork(w) ? `<br>VS Code links: <code>${escapeHtml(notesPathForWork(w))}</code>` : ""}
         </div>
       </div>
       <div class="work-row-actions">
@@ -2750,6 +2830,7 @@ function renderWorksModal() {
           ? `<button class="btn btn-xs" data-pack-html-noanswers="${escapeHtml(w.id)}" title="Export without the hidden evaluation criteria / reference translations: answers cannot be read from the page source, but AI evaluation will rely on the philological notes only">Export HTML (no answers)</button>`
           : ""
         }
+        <button class="btn btn-xs" data-notes-path="${escapeHtml(w.id)}" title="For the instructor: give the path of this notes file on your computer, so that Level 2 entries link to their line in VS Code">VS Code links…</button>
         ${!w.isEmbedded
           ? `<button class="btn btn-xs" data-delete-work="${escapeHtml(w.id)}" title="Remove text from library">Delete</button>`
           : ""
@@ -2775,6 +2856,23 @@ function renderWorksModal() {
     btn.addEventListener("click", () => {
       const w = state.works.find(x => x.id === btn.dataset.packHtmlNoanswers);
       if (w) exportStandaloneHtmlForWork(w, { stripRubrics: true });
+    });
+  });
+  listEl.querySelectorAll("[data-notes-path]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = state.works.find(x => x.id === btn.dataset.notesPath);
+      if (!w) return;
+      const val = prompt(
+        `Full path of the notes file for "${w.plainTitle}" on this computer, e.g.\nC:\\Users\\me\\notes\\lysias_12_notes.md\n\nLevel 2 entries then get a ↗ link that opens their line in VS Code. ` +
+        `Use the same file you uploaded (line numbers follow its text). Leave empty to turn the links off.`,
+        notesPathForWork(w)
+      );
+      if (val === null) return;
+      state.settings.notesPaths = { ...(state.settings.notesPaths || {}) };
+      if (val.trim()) state.settings.notesPaths[w.id] = val.trim().replace(/^"|"$/g, "");
+      else delete state.settings.notesPaths[w.id];
+      saveSettings();
+      renderWorksModal();
     });
   });
   listEl.querySelectorAll("[data-delete-work]").forEach((btn) => {
@@ -2979,20 +3077,25 @@ function handleMorphLevel2(forceFullParagraph = false) {
   if (selected.length > 0) {
     const matches = matchMorphologyForWords(unit, sec, selected);
     let html = "";
+    const itemLink = (it) => {
+      const inUnit = makeSourceLocator(unit.srcRange);
+      const inSec = makeSourceLocator(sec.srcRange);
+      return (inUnit && inUnit(it.line)) || (inSec && inSec(it.line)) || "";
+    };
     const bullets = matches.map(m =>
       m.item
-        ? `<li><strong>${escapeHtml(m.item.word)}</strong>: ${renderMarkdownLite(m.item.desc).replace(/^<p[^>]*>|<\/p>$/g, "")}</li>`
+        ? `<li><strong>${escapeHtml(m.item.word)}</strong>: ${renderMarkdownLite(m.item.desc).replace(/^<p[^>]*>|<\/p>$/g, "")}${itemLink(m.item)}</li>`
         : `<li><strong>${escapeHtml(m.token)}</strong>: <em>No standalone entry found; view the full period analysis below.</em></li>`
     ).join("");
     html += `<ul>${bullets}</ul>`;
 
     const vocabMatch = matchBulletsByWords(unit.vocabularyMd || sec.vocabularyMd, selected);
     if (vocabMatch) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Meaning &amp; LSJ</div>${renderMarkdownLite(vocabMatch)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Meaning &amp; LSJ</div>${renderMarkdownLite(vocabMatch, makeSourceLocator(unit.vocabularyMd ? unit.srcRange : sec.srcRange))}</div>`;
     }
     const paraMatch = matchSyntaxBlocks(unit.paradigmsMd || sec.paradigmsMd, selected);
     if (paraMatch) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigm</div>${renderMarkdownLite(paraMatch)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigm</div>${renderMarkdownLite(paraMatch, makeSourceLocator(unit.paradigmsMd ? unit.srcRange : sec.srcRange))}</div>`;
     }
     html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllMorph">Show full morphology for this ${unit.isVerse ? "unit" : "period"} (${escapeHtml(unit.label)})</button></div>`;
 
@@ -3008,12 +3111,13 @@ function handleMorphLevel2(forceFullParagraph = false) {
     const vocabSrc = forceFullParagraph ? sec.vocabularyMd : unit.vocabularyMd;
     const paraSrc = forceFullParagraph ? sec.paradigmsMd : unit.paradigmsMd;
 
-    let html = renderMarkdownLite(morphSrc || "*No morphology notes available for this period.*");
+    const range = forceFullParagraph ? sec.srcRange : unit.srcRange;
+    let html = renderMarkdownLite(morphSrc || "*No morphology notes available for this period.*", makeSourceLocator(range));
     if (vocabSrc) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Vocabulary &amp; LSJ</div>${renderMarkdownLite(vocabSrc)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Vocabulary &amp; LSJ</div>${renderMarkdownLite(vocabSrc, makeSourceLocator(range))}</div>`;
     }
     if (paraSrc) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigms</div>${renderMarkdownLite(paraSrc)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigms</div>${renderMarkdownLite(paraSrc, makeSourceLocator(range))}</div>`;
     }
     if (!forceFullParagraph && sec.units.length > 1) {
       html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaMorph">Show morphology for full section (${escapeHtml(sec.shortLabel)})</button></div>`;
@@ -3033,9 +3137,10 @@ function handleSyntaxLevel2(forceFullParagraph = false) {
 
   const selected = forceFullParagraph ? [] : getSelectedWords();
   if (selected.length > 0) {
-    const matched = matchSyntaxBlocks(unit.syntaxMd, selected) || matchSyntaxBlocks(sec.syntaxMd, selected);
+    const inUnit = matchSyntaxBlocks(unit.syntaxMd, selected);
+    const matched = inUnit || matchSyntaxBlocks(sec.syntaxMd, selected);
     if (matched) {
-      let html = renderMarkdownLite(matched);
+      let html = renderMarkdownLite(matched, makeSourceLocator(inUnit ? unit.srcRange : sec.srcRange));
       html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllSyntax">Show full syntax for this ${unit.isVerse ? "unit" : "period"} (${escapeHtml(unit.label)})</button></div>`;
       showHelpPanel(`Syntax · Level 2 ("${getSelectedPhraseText()}")`, html);
       const btnAll = document.getElementById("btnShowAllSyntax");
@@ -3049,9 +3154,10 @@ function handleSyntaxLevel2(forceFullParagraph = false) {
   }
   const synSrc = forceFullParagraph ? sec.syntaxMd : unit.syntaxMd;
   const realiaSrc = forceFullParagraph ? sec.realiaMd : unit.realiaMd;
-  let html = renderMarkdownLite(synSrc || "*No syntax notes available for this period.*");
+  const range = forceFullParagraph ? sec.srcRange : unit.srcRange;
+  let html = renderMarkdownLite(synSrc || "*No syntax notes available for this period.*", makeSourceLocator(range));
   if (realiaSrc) {
-    html += `<div class="help-subblock"><div class="help-subblock-title">Historical / Realia</div>${renderMarkdownLite(realiaSrc)}</div>`;
+    html += `<div class="help-subblock"><div class="help-subblock-title">Historical / Realia</div>${renderMarkdownLite(realiaSrc, makeSourceLocator(range))}</div>`;
   }
   if (!forceFullParagraph && sec.units.length > 1) {
     html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaSyntax">Show syntax for full section (${escapeHtml(sec.shortLabel)})</button></div>`;

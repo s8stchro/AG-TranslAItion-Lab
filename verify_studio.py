@@ -109,6 +109,25 @@ if (!linked.includes('smythp=2663') || !linked.includes('smythp=1972')) throw ne
 
 console.log('OK parser (Lysias sample template + Greek headings + multi-Smyth linkify) passed!');
 
+// 3b. VS Code links: source line ranges and per-line lookup (repeated bullets map to successive lines)
+{
+  const md = `# T\n\n## Κεφάλαιο 1\n\n### Περίοδος 1.1\n\n#### Πρωτότυπο\nα β\n\n#### Μορφολογία\n* **δὲ**: σύνδεσμος\n* **δὲ**: σύνδεσμος\n\n### Περίοδος 1.2\n\n#### Πρωτότυπο\nγ δ\n\n#### Σύνταξη\n* **γ**: υποκείμενο\n`;
+  const w = parseNotesMarkdown(md);
+  const [u1, u2] = w.sections[0].units;
+  if (w.sections[0].srcRange.start !== 2 || u1.srcRange.start !== 4 || u2.srcRange.start !== 13) throw new Error('srcRange: ' + JSON.stringify([w.sections[0].srcRange, u1.srcRange, u2.srcRange]));
+  state.activeWork = w;
+  if (makeSourceLocator(u1.srcRange) !== null) throw new Error('links must be off without a notes path');
+  state.settings.notesPaths = { [w.id]: 'C:\\\\notes\\\\my notes.md' };
+  const loc = makeSourceLocator(u1.srcRange);
+  const a = loc('* **δὲ**: σύνδεσμος'), b = loc('* **δὲ**: σύνδεσμος');
+  if (!a.includes('vscode://file/C:/notes/my%20notes.md:11') || !b.includes(':12')) throw new Error('locator: ' + a + ' | ' + b);
+  const html = renderMarkdownLite(u2.syntaxMd, makeSourceLocator(u2.srcRange));
+  if (!html.includes(':20"')) throw new Error('renderMarkdownLite link: ' + html);
+  if (renderMarkdownLite(u2.syntaxMd).includes('src-link')) throw new Error('no link without locator');
+  state.activeWork = null; state.settings.notesPaths = {};
+}
+console.log('OK VS Code links (line ranges, repeated bullets, path encoding) passed!');
+
 // 4. Tokenizer: NFC/NFD input, dialytika+tonos, lunate sigma, elision marks
 const words = (s) => tokenizeGreek(s).filter(t => t.type === 'word').map(t => t.text);
 const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(msg + ': ' + JSON.stringify(a)); };
