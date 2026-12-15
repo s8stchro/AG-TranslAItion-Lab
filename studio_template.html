@@ -629,6 +629,20 @@
     color: var(--ink-muted);
     text-transform: uppercase;
   }
+  .src-link {
+    margin-left: 6px;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .src-link:hover { color: var(--ink); text-decoration: underline; }
+  .ai-disclaimer {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
   .next-step-box {
     padding: 10px 12px;
     border-radius: var(--radius-sm);
@@ -1153,6 +1167,7 @@
           <li>Paste it below. Your key is stored <strong>only in this browser</strong> and is sent only to Google. Use <em>Remove key</em> on shared computers.</li>
         </ol>
         <p style="margin:6px 0 0;"><strong>Privacy:</strong> when you request a Level 1 hint or an evaluation, the Greek period, the instructor's notes and <strong>your translation are sent to Google's Gemini API</strong>. On the free tier Google may use this content to improve its services. Do not type personal data into the translation box. Level 2 analysis and exports never contact Gemini.</p>
+        <p style="margin:6px 0 0;"><strong>Accuracy:</strong> Level 1 hints and translation evaluations are written by the selected AI model on the basis of the uploaded notes. They may contain mistakes, so check them against the notes and a grammar before relying on them. Level 2 analysis shows the notes themselves.</p>
       </div>
 
       <div class="field-group">
@@ -1165,7 +1180,8 @@
         <div style="display:flex; gap:6px; align-items:center;">
           <select id="modelSelect" class="field-select" style="flex:1;">
             <option value="gemini-4-hydrogen">gemini-4-hydrogen (Recommended · Gemini 4 · Free Tier)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightweight · Free Tier)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Fallback when hydrogen is busy · Free Tier)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Lightweight: hints only, unreliable for evaluation)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash (Older accounts)</option>
             <option value="custom">Other (enter model name)</option>
           </select>
@@ -1412,7 +1428,7 @@ function parseMorphologyItems(morphMd) {
       const tokenKeys = Array.from(new Set(
         expanded.split(/[\s,;·.…\-–—\/]+/).map(normGreek).filter(Boolean)
       ));
-      items.push({ word, desc, keys, tokenKeys });
+      items.push({ word, desc, keys, tokenKeys, line: lineS });
     }
   }
   return items;
@@ -1635,6 +1651,7 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
 
         units.push({
           unitId: `${secId}::${uIdx}`,
+          srcHeading: pHeading,
           textHash: hashString(normGreek(uText)),
           verse: parseVerseRange(pHeading),
           index: uIdx,
@@ -1694,6 +1711,7 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
       id: secId,
       shortLabel,
       title,
+      srcHeading: title,
       isVerse: isVerseSection,
       // Verse keeps its lineation (units always start on a new verse); prose periods run on.
       originalText: isVerseSection ? units.map(u => u.text).join("\n") : allOrigTexts.join(" "),
@@ -1714,6 +1732,9 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
 
   const slug = slugifyTitle(plainTitle);
   const workId = `${slug}_${hashString(plainTitle).slice(0, 5)}`;
+  const srcLines = raw.split(/\r?\n/);
+  const leading = (mdText || "").replace(/^\uFEFF/, "").match(/^\s*/)[0];
+  assignSourceRanges(sections, srcLines);
 
   return {
     id: workId,
@@ -1723,9 +1744,74 @@ function parseNotesMarkdown(mdText, fallbackTitle = "Ancient Greek Text") {
     editionPlain,
     slug,
     rawMd: raw,
+    srcLines,
+    srcLineOffset: (leading.match(/\n/g) || []).length, // lines lost to trim() before the # title
     sections,
     totalPeriods: sections.reduce((acc, s) => acc + s.units.length, 0),
     smythCount: (raw.match(/Smyth\s+§§?\s*\d+/gi) || []).length
+  };
+}
+
+// Line ranges (0-based, end exclusive) of every section and unit in the source Markdown, found by
+// walking the ## and ### headings in order. Used only for the "open in VS Code" links of Level 2.
+function assignSourceRanges(sections, srcLines) {
+  const headingAt = (level, text, from) => {
+    const want = `${"#".repeat(level)} ${text}`.trim();
+    for (let i = from; i < srcLines.length; i++) {
+      if (srcLines[i].trim() === want) return i;
+    }
+    return -1;
+  };
+  let cursor = 0;
+  sections.forEach((sec, si) => {
+    const s = headingAt(2, sec.srcHeading, cursor);
+    if (s === -1) return;
+    const nextSec = sections[si + 1] ? headingAt(2, sections[si + 1].srcHeading, s + 1) : -1;
+    const end = nextSec === -1 ? srcLines.length : nextSec;
+    sec.srcRange = { start: s, end };
+    let uCursor = s;
+    sec.units.forEach((u) => {
+      const us = u.srcHeading ? headingAt(3, u.srcHeading, uCursor) : -1;
+      if (us === -1 || us >= end) { u.srcRange = { start: s, end }; return; }
+      let ue = end;
+      for (let i = us + 1; i < end; i++) {
+        if (/^#{2,3}\s/.test(srcLines[i])) { ue = i; break; }
+      }
+      u.srcRange = { start: us, end: ue };
+      uCursor = ue;
+    });
+    cursor = end;
+  });
+}
+
+// "Open in VS Code" target for a notes line, or "" when no local path is set for the active text.
+function notesPathForWork(work) {
+  return (work && (state.settings.notesPaths || {})[work.id]) || "";
+}
+
+function vscodeLineUrl(path, lineNo) {
+  const p = path.trim().replace(/\\/g, "/").replace(/^\/?/, "/");
+  return `vscode://file${encodeURI(p)}:${lineNo}`;
+}
+
+// Finds the 1-based line of a notes line inside a range, searching forward from cursor.from so that
+// repeated identical bullets (e.g. two «δὲ» entries) map to successive lines.
+function makeSourceLocator(range) {
+  const work = state.activeWork;
+  const path = notesPathForWork(work);
+  if (!path || !range || !work || !work.srcLines) return null;
+  let from = range.start;
+  return (line) => {
+    const want = (line || "").trim();
+    if (!want) return null;
+    for (let i = from; i < range.end; i++) {
+      if (work.srcLines[i].trim() === want) {
+        from = i + 1;
+        const n = i + 1 + (work.srcLineOffset || 0);
+        return `<a class="src-link" href="${escapeHtml(vscodeLineUrl(path, n))}" title="Open line ${n} of the notes in VS Code">↗ ${n}</a>`;
+      }
+    }
+    return null;
   };
 }
 
@@ -2077,7 +2163,7 @@ function getActiveModel() {
 }
 
 // === MARKDOWN LITE RENDERER ===
-function renderMarkdownLite(md) {
+function renderMarkdownLite(md, locate = null) {
   if (!md) return "";
   const lines = md.split(/\r?\n/);
   let html = "";
@@ -2106,7 +2192,8 @@ function renderMarkdownLite(md) {
         html += "<ul>";
         openLists.push(indent);
       }
-      html += `<li>${formatInline(content)}</li>`;
+      const link = locate && indent === 0 ? locate(rawLine) : null;
+      html += `<li>${formatInline(content)}${link || ""}</li>`;
     } else {
       while (openLists.length > 0) {
         html += "</ul>";
@@ -2517,6 +2604,17 @@ function renderFeedback(fb) {
     ns.innerHTML = `<strong>${isGen ? FL.precision : FL.nextStep}</strong> ${escapeHtml(fb.next_step)}`;
     container.appendChild(ns);
   }
+
+  container.appendChild(aiDisclaimerEl());
+}
+
+// Note under every AI-written hint or evaluation, in the AI output language.
+function aiDisclaimerEl() {
+  const note = document.createElement("div");
+  note.className = "ai-disclaimer";
+  note.lang = feedbackLang();
+  note.textContent = FEEDBACK_LABELS[feedbackLang()].disclaimer;
+  return note;
 }
 
 function renderHistory(prog) {
@@ -2720,6 +2818,7 @@ function renderWorksModal() {
           ${w.sections.length} ${w.sections.length === 1 ? "section" : "sections"} · ${w.totalPeriods} ${w.totalPeriods === 1 ? "period" : "periods"} · Progress: <strong>${done}/${w.totalPeriods}</strong>
           ${w.isEmbedded ? " · <em>embedded</em>" : " · <em>uploaded</em>"}
           ${w.editionMd ? `<br>Edition: ${formatTitleHtml(w.editionMd)}` : ""}
+          ${notesPathForWork(w) ? `<br>VS Code links: <code>${escapeHtml(notesPathForWork(w))}</code>` : ""}
         </div>
       </div>
       <div class="work-row-actions">
@@ -2732,6 +2831,7 @@ function renderWorksModal() {
           ? `<button class="btn btn-xs" data-pack-html-noanswers="${escapeHtml(w.id)}" title="Export without the hidden evaluation criteria / reference translations: answers cannot be read from the page source, but AI evaluation will rely on the philological notes only">Export HTML (no answers)</button>`
           : ""
         }
+        <button class="btn btn-xs" data-notes-path="${escapeHtml(w.id)}" title="For the instructor: give the path of this notes file on your computer, so that Level 2 entries link to their line in VS Code">VS Code links…</button>
         ${!w.isEmbedded
           ? `<button class="btn btn-xs" data-delete-work="${escapeHtml(w.id)}" title="Remove text from library">Delete</button>`
           : ""
@@ -2757,6 +2857,23 @@ function renderWorksModal() {
     btn.addEventListener("click", () => {
       const w = state.works.find(x => x.id === btn.dataset.packHtmlNoanswers);
       if (w) exportStandaloneHtmlForWork(w, { stripRubrics: true });
+    });
+  });
+  listEl.querySelectorAll("[data-notes-path]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const w = state.works.find(x => x.id === btn.dataset.notesPath);
+      if (!w) return;
+      const val = prompt(
+        `Full path of the notes file for "${w.plainTitle}" on this computer, e.g.\nC:\\Users\\me\\notes\\lysias_12_notes.md\n\nLevel 2 entries then get a ↗ link that opens their line in VS Code. ` +
+        `Use the same file you uploaded (line numbers follow its text). Leave empty to turn the links off.`,
+        notesPathForWork(w)
+      );
+      if (val === null) return;
+      state.settings.notesPaths = { ...(state.settings.notesPaths || {}) };
+      if (val.trim()) state.settings.notesPaths[w.id] = val.trim().replace(/^"|"$/g, "");
+      else delete state.settings.notesPaths[w.id];
+      saveSettings();
+      renderWorksModal();
     });
   });
   listEl.querySelectorAll("[data-delete-work]").forEach((btn) => {
@@ -2940,7 +3057,9 @@ function parseJsonSafely(text) {
 function showHelpPanel(title, htmlContent, opts = {}) {
   const panel = document.getElementById("helpOutput");
   document.getElementById("helpOutputTitle").textContent = title;
-  document.getElementById("helpOutputBody").innerHTML = linkifySmythRefs(htmlContent, !!opts.allowBareSmyth);
+  const body = document.getElementById("helpOutputBody");
+  body.innerHTML = linkifySmythRefs(htmlContent, !!opts.allowBareSmyth);
+  if (opts.ai) body.appendChild(aiDisclaimerEl());
   panel.classList.remove("hidden");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -2959,20 +3078,25 @@ function handleMorphLevel2(forceFullParagraph = false) {
   if (selected.length > 0) {
     const matches = matchMorphologyForWords(unit, sec, selected);
     let html = "";
+    const itemLink = (it) => {
+      const inUnit = makeSourceLocator(unit.srcRange);
+      const inSec = makeSourceLocator(sec.srcRange);
+      return (inUnit && inUnit(it.line)) || (inSec && inSec(it.line)) || "";
+    };
     const bullets = matches.map(m =>
       m.item
-        ? `<li><strong>${escapeHtml(m.item.word)}</strong>: ${renderMarkdownLite(m.item.desc).replace(/^<p[^>]*>|<\/p>$/g, "")}</li>`
+        ? `<li><strong>${escapeHtml(m.item.word)}</strong>: ${renderMarkdownLite(m.item.desc).replace(/^<p[^>]*>|<\/p>$/g, "")}${itemLink(m.item)}</li>`
         : `<li><strong>${escapeHtml(m.token)}</strong>: <em>No standalone entry found; view the full period analysis below.</em></li>`
     ).join("");
     html += `<ul>${bullets}</ul>`;
 
     const vocabMatch = matchBulletsByWords(unit.vocabularyMd || sec.vocabularyMd, selected);
     if (vocabMatch) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Meaning &amp; LSJ</div>${renderMarkdownLite(vocabMatch)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Meaning &amp; LSJ</div>${renderMarkdownLite(vocabMatch, makeSourceLocator(unit.vocabularyMd ? unit.srcRange : sec.srcRange))}</div>`;
     }
     const paraMatch = matchSyntaxBlocks(unit.paradigmsMd || sec.paradigmsMd, selected);
     if (paraMatch) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigm</div>${renderMarkdownLite(paraMatch)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigm</div>${renderMarkdownLite(paraMatch, makeSourceLocator(unit.paradigmsMd ? unit.srcRange : sec.srcRange))}</div>`;
     }
     html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllMorph">Show full morphology for this ${unit.isVerse ? "unit" : "period"} (${escapeHtml(unit.label)})</button></div>`;
 
@@ -2988,12 +3112,13 @@ function handleMorphLevel2(forceFullParagraph = false) {
     const vocabSrc = forceFullParagraph ? sec.vocabularyMd : unit.vocabularyMd;
     const paraSrc = forceFullParagraph ? sec.paradigmsMd : unit.paradigmsMd;
 
-    let html = renderMarkdownLite(morphSrc || "*No morphology notes available for this period.*");
+    const range = forceFullParagraph ? sec.srcRange : unit.srcRange;
+    let html = renderMarkdownLite(morphSrc || "*No morphology notes available for this period.*", makeSourceLocator(range));
     if (vocabSrc) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Vocabulary &amp; LSJ</div>${renderMarkdownLite(vocabSrc)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Vocabulary &amp; LSJ</div>${renderMarkdownLite(vocabSrc, makeSourceLocator(range))}</div>`;
     }
     if (paraSrc) {
-      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigms</div>${renderMarkdownLite(paraSrc)}</div>`;
+      html += `<div class="help-subblock"><div class="help-subblock-title">Inflection Paradigms</div>${renderMarkdownLite(paraSrc, makeSourceLocator(range))}</div>`;
     }
     if (!forceFullParagraph && sec.units.length > 1) {
       html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaMorph">Show morphology for full section (${escapeHtml(sec.shortLabel)})</button></div>`;
@@ -3013,9 +3138,10 @@ function handleSyntaxLevel2(forceFullParagraph = false) {
 
   const selected = forceFullParagraph ? [] : getSelectedWords();
   if (selected.length > 0) {
-    const matched = matchSyntaxBlocks(unit.syntaxMd, selected) || matchSyntaxBlocks(sec.syntaxMd, selected);
+    const inUnit = matchSyntaxBlocks(unit.syntaxMd, selected);
+    const matched = inUnit || matchSyntaxBlocks(sec.syntaxMd, selected);
     if (matched) {
-      let html = renderMarkdownLite(matched);
+      let html = renderMarkdownLite(matched, makeSourceLocator(inUnit ? unit.srcRange : sec.srcRange));
       html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowAllSyntax">Show full syntax for this ${unit.isVerse ? "unit" : "period"} (${escapeHtml(unit.label)})</button></div>`;
       showHelpPanel(`Syntax · Level 2 ("${getSelectedPhraseText()}")`, html);
       const btnAll = document.getElementById("btnShowAllSyntax");
@@ -3029,9 +3155,10 @@ function handleSyntaxLevel2(forceFullParagraph = false) {
   }
   const synSrc = forceFullParagraph ? sec.syntaxMd : unit.syntaxMd;
   const realiaSrc = forceFullParagraph ? sec.realiaMd : unit.realiaMd;
-  let html = renderMarkdownLite(synSrc || "*No syntax notes available for this period.*");
+  const range = forceFullParagraph ? sec.srcRange : unit.srcRange;
+  let html = renderMarkdownLite(synSrc || "*No syntax notes available for this period.*", makeSourceLocator(range));
   if (realiaSrc) {
-    html += `<div class="help-subblock"><div class="help-subblock-title">Historical / Realia</div>${renderMarkdownLite(realiaSrc)}</div>`;
+    html += `<div class="help-subblock"><div class="help-subblock-title">Historical / Realia</div>${renderMarkdownLite(realiaSrc, makeSourceLocator(range))}</div>`;
   }
   if (!forceFullParagraph && sec.units.length > 1) {
     html += `<div class="help-subblock"><button class="btn btn-sm" id="btnShowFullParaSyntax">Show syntax for full section (${escapeHtml(sec.shortLabel)})</button></div>`;
@@ -3101,7 +3228,7 @@ async function handleMorphLevel1() {
     : `Morphology · Level 1 — Hints (${unit.label})`;
 
   if (prog.cachedHints[cacheKey]) {
-    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true, ai: true });
     return;
   }
 
@@ -3139,7 +3266,7 @@ ${SMYTH_MORPH_INDEX}`;
     prog.helpUsed.morphL1 = (prog.helpUsed.morphL1 || 0) + 1;
     prog.cachedHints[cacheKey] = html;
     saveProgress();
-    showHelpPanel(title, html, { allowBareSmyth: true });
+    showHelpPanel(title, html, { allowBareSmyth: true, ai: true });
   } catch (err) {
     showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
   }
@@ -3157,7 +3284,7 @@ async function handleSyntaxLevel1() {
     : `Syntax · Level 1 — Hints (${unit.label})`;
 
   if (prog.cachedHints[cacheKey]) {
-    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true });
+    showHelpPanel(title, prog.cachedHints[cacheKey], { allowBareSmyth: true, ai: true });
     return;
   }
 
@@ -3198,7 +3325,7 @@ ${SMYTH_SYNTAX_INDEX}`;
     prog.helpUsed.syntaxL1 = (prog.helpUsed.syntaxL1 || 0) + 1;
     prog.cachedHints[cacheKey] = html;
     saveProgress();
-    showHelpPanel(title, html, { allowBareSmyth: true });
+    showHelpPanel(title, html, { allowBareSmyth: true, ai: true });
   } catch (err) {
     showHelpPanel(title, `<div class="feedback-banner error">${escapeHtml(err.message)}</div>`);
   }
@@ -3218,7 +3345,7 @@ function unitPromptLabel(unit) {
 function fenceStudentText(t) {
   return asText(t).replace(/<\/?\s*(student_translation|previous_attempts?|active_period|section_context|reference_notes|morphology|syntax|vocabulary|realia|hidden_criteria|work)\b[^>]*>/gi, "[tag removed]");
 }
-const EVAL_PROMPT_VERSION = "eval-v13";
+const EVAL_PROMPT_VERSION = "eval-v14";
 
 // Enforced by the API (Gemini responseSchema, OpenAPI subset). propertyOrdering keeps the hidden
 // lexical_check audit before status, so the status is decided after the audit. The prompt repeats
@@ -3229,12 +3356,14 @@ const FEEDBACK_LABELS = {
     accurate: "✓ Accurate Translation", generallyCorrect: "Generally Correct (can be refined for precision)",
     needsRevision: "Needs Revision", nextPeriod: "Next period →", wellDone: "Well done:",
     nextStep: "Next step:", precision: "For greater precision:",
+    disclaimer: "Written by the selected AI model on the basis of the uploaded notes. It may contain mistakes: check it against the notes and a grammar.",
     types: { morphology: "morphology", syntax: "syntax", vocabulary: "vocabulary", omission: "omission", style: "style", hint: "hint" }
   },
   el: {
     accurate: "✓ Ακριβής απόδοση", generallyCorrect: "Γενικά σωστή (μπορεί να γίνει πιο ακριβής)",
     needsRevision: "Χρειάζεται αναθεώρηση", nextPeriod: "Επόμενη περίοδος →", wellDone: "Σωστά:",
     nextStep: "Επόμενο βήμα:", precision: "Για μεγαλύτερη ακρίβεια:",
+    disclaimer: "Γράφτηκε από το επιλεγμένο μοντέλο τεχνητής νοημοσύνης με βάση τις σημειώσεις που φορτώθηκαν. Μπορεί να περιέχει λάθη: έλεγξέ το με τις σημειώσεις και με μια γραμματική.",
     types: { morphology: "μορφολογία", syntax: "σύνταξη", vocabulary: "λεξιλόγιο", omission: "παράλειψη", style: "ύφος", hint: "υπόδειξη" }
   }
 };
@@ -3379,15 +3508,18 @@ STRICT PEDAGOGICAL RULES:
 2. DO NOT use salutations or filler openers (no "Dear student", "Great job!", etc.) — write concisely, directly, and academically.
 3. STRICTLY FORBIDDEN to supply a ready-made translation of the period, a whole clause, or even a tricky phrase. Never write "should be translated as '...'" or "means '...'".
 4. Every item in the issues array must be ultra-concise (1 short sentence, ideally <= 10–12 words) containing STRICTLY ONE observation. Point strictly to what needs reconsideration WITHOUT giving away the target meaning or synonyms (e.g., write "${AI_LANG[feedbackLang()].hintExample}" instead of "Check whether the verb means 'order' or 'encourage/advise'."). If the same phrase has two distinct problems, create two separate issue items.
-5. ${useNotesForEval ? `Use the philological notes${useHiddenRubric ? " and hidden evaluation criteria" : ""} as a scholarly anchor and minimum guide — NOT as an exhaustive checklist. ` : ""}BEFORE deciding status, you MUST complete the hidden lexical_check array, auditing every semantically loaded unit of the Greek period one by one (verbs, participles, infinitives, key nouns/adjectives/adverbs, pronouns, prepositions, conjunctions, and particles — skip plain definite articles unless semantically or possessively loaded). For each unit, check exact lexical meaning, stylistic register, tense/aspect, voice, mood, case, and logical relation (e.g., coordinating "and" vs. adversative "but"). Mark as "ok" any natural idiomatic paraphrase or syntactic recasting in the target language that preserves full meaning and nuance. DO NOT flag an omission or case error when a pronoun or object shifts grammatical case naturally due to the target-language verb the student chose (e.g., Greek dative μοι rendered as accusative/direct object "me" with the chosen verb IS present, not omitted; if the verb meaning itself is inaccurate, comment ONLY on the verb and do not add a secondary issue for the pronoun). Rate each entry:
+5. MEANING FIRST. Judge whether a reader of the student's translation understands exactly what the Greek says — not whether the translation mirrors the Greek structure. A good translation into the target language normally recasts the construction, and recasting is NEVER an error or a "minor" in itself when the meaning is kept: e.g. an articular infinitive rendered as a clause; a predicate noun with εἰμί/γίγνομαι rendered as a verb (be judges → judge); a correlative pair (τοιοῦτος … οἷος, τοσοῦτος … ὅσος) rendered as one comparison ("as/just as"); a dative rendered as a direct object; a shift of voice or of the grammatical subject; a participle rendered as a clause or vice versa. Do not ask the student to reproduce Greek syntactic roles (subject, predicate, correlative) that the translation conveys by other means.
+6. ${useNotesForEval ? `Use the philological notes${useHiddenRubric ? " and hidden evaluation criteria" : ""} as a scholarly anchor and minimum guide — NOT as an exhaustive checklist. ` : ""}BEFORE deciding status, you MUST complete the hidden lexical_check array, auditing every semantically loaded unit of the Greek period one by one (verbs, participles, infinitives, key nouns/adjectives/adverbs, pronouns, prepositions, conjunctions, and particles — skip plain definite articles unless semantically or possessively loaded). For each unit, check exact lexical meaning, stylistic register, tense/aspect, voice, mood, case, and logical relation (e.g., coordinating "and" vs. adversative "but"). Mark as "ok" any natural idiomatic paraphrase or syntactic recasting in the target language that preserves full meaning and nuance. DO NOT flag an omission or case error when a pronoun or object shifts grammatical case naturally due to the target-language verb the student chose (e.g., Greek dative μοι rendered as accusative/direct object "me" with the chosen verb IS present, not omitted; if the verb meaning itself is inaccurate, comment ONLY on the verb and do not add a secondary issue for the pronoun). Rate each entry:
    - "ok": accurate rendering (including valid idiomatic paraphrases and natural target-language case adaptations),
-   - "minor": subtle imprecision of nuance or register (e.g., slightly off verb register, shifted conjunction like "but" instead of "and", minor loss of tense/aspect or particle nuance),
-   - "error": substantive error in meaning, syntax, morphology, tense/mood, or omission of an important element.
-6. Assign STRICTLY ONE of these THREE status tiers in full consistency with lexical_check:
+   - "minor": a real but subtle loss of nuance or register (e.g., slightly off verb register, shifted conjunction like "but" instead of "and", minor loss of tense/aspect or particle nuance),
+   - "error": the translation says something different from the Greek or leaves it out: wrong word meaning, Greek syntax misread (e.g. wrong subject or object, wrong case relation), tense/mood/person that changes the sense, wrong logical relation, or omission of an important element.
+   A verdict other than "ok" requires that you can name the specific meaning a reader of the translation would get wrong or miss; if you cannot, the verdict is "ok". Judge each unit by what the translation as a whole conveys: a Greek word whose content is carried by a recast phrase is present, not omitted.
+7. Assign STRICTLY ONE of these THREE status tiers in full consistency with lexical_check:
    - "accurate" (Accurate rendering — strictly correct): ALL entries in lexical_check are "ok" and the overall syntactic structure accurately conveys the Greek meaning and nuances (free, idiomatic phrasing is fully acceptable as "accurate" when it preserves exact meaning).
    - "generally_correct" (Generally correct): NO "error" in lexical_check, but at least one "minor" (the overall meaning matches the Greek without major syntactic mistakes or omissions, but there are 1–2 subtle precision issues). In this tier, you MUST report every "minor" as a separate item in issues.
-   - "needs_revision" (Needs revision): at least one "error" in lexical_check (substantive error of syntax, morphology, tense/mood, core meaning, or omission of a key element). Report every "error" (and any "minor") in issues.${useHiddenRubric ? "\n7. Indicative reference translations (if provided inside <hidden_criteria>) are EXCLUSIVELY an indicative semantic guide and NOT the only correct renderings. Never require wording match with them, and NEVER quote, copy, or reveal their contents to the student." : ""}
-${useHiddenRubric ? "8" : "7"}. Leave handbook_ref EMPTY ("") by default. Fill it with "Smyth §..." ONLY when issue_type is "morphology" or "syntax" AND a specific, genuinely helpful Smyth rule directly explains the error (e.g., participle type, subjunctive/optative usage, special case government, indirect discourse). NEVER attach Smyth § to vocabulary/style issues, omissions, or elementary pronouns/cases${useNotesForEval ? ", and never copy a Smyth § mechanically from the notes if it refers to a different grammatical feature" : ""}.
+   - "needs_revision" (Needs revision): at least one "error" in lexical_check (substantive error of syntax, morphology, tense/mood, core meaning, or omission of a key element). Report every "error" (and any "minor") in issues.
+   Consistency check: the status, summary, strengths and issues must agree. If your strengths cover most of the period and no specific meaning is lost, the status cannot be "needs_revision".${useHiddenRubric ? "\n8. Indicative reference translations (if provided inside <hidden_criteria>) are EXCLUSIVELY an indicative semantic guide and NOT the only correct renderings. Never require wording match with them, and NEVER quote, copy, or reveal their contents to the student." : ""}
+${useHiddenRubric ? "9" : "8"}. Leave handbook_ref EMPTY ("") by default. Fill it with "Smyth §..." ONLY when issue_type is "morphology" or "syntax" AND a specific, genuinely helpful Smyth rule directly explains the error (e.g., participle type, subjunctive/optative usage, special case government, indirect discourse). NEVER attach Smyth § to vocabulary/style issues, omissions, or elementary pronouns/cases${useNotesForEval ? ", and never copy a Smyth § mechanically from the notes if it refers to a different grammatical feature" : ""}.
 
 Return JSON with these fields, in this order:
 lexical_check (internal audit, never shown to the student: [{greek, student ("omitted" if missing), verdict: ok|minor|error}]) → status (accurate|generally_correct|needs_revision) → summary (1 sentence) → strengths (1–2 short items) → issues ([{phrase_greek, issue_type: morphology|syntax|vocabulary|omission|style, hint (<= 12 words, no ready translation or target synonyms), handbook_ref ("" by default)}]) → next_step (1 brief pointer; "" if accurate or the issues are self-explanatory).
